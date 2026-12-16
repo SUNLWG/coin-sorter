@@ -1,77 +1,71 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Coin Sorter</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Coin Sorter</title><meta name="description" content="Look up US coins, keep track of your collection, and count coins from a photo.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap">
 <style>
-:root{--bg:#fff;--card:#fff;--line:#dcdfe1;--fg:#2b3135;--mut:#697177;--acc:#3c4a50}
+:root{--fg:#263238;--mut:#5f6b72;--line:#d9dee1;--acc:#2f5163;--soft:#f3f5f6}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;padding:8px 4px 24px;background:var(--bg);color:var(--fg);font:16px/1.5 Lato,-apple-system,"Helvetica Neue",Arial,sans-serif}
-h2,h3{font-weight:400;margin:0 0 12px}h2{font-size:24px}h3{font-size:20px}
-.acct{text-align:right;font-size:14px;color:var(--mut);margin-bottom:12px}.acct:empty{display:none}
-.acct a{margin-left:8px}
-main{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:32px;max-width:1060px;margin:auto}
-@media(max-width:720px){main{grid-template-columns:1fr;gap:24px}}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-button,select,.btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:8px 18px;font:inherit;color:var(--fg);background:#fff;border:1px solid #b9bfc3;border-radius:4px;cursor:pointer;touch-action:manipulation}
-button:hover,.btn:hover{background:#f4f5f6}
-.primary{background:var(--acc);border-color:var(--acc);color:#fff}.primary:hover{background:#2d383d}
-:focus-visible,.btn:focus-within{outline:2px solid #4a7c94;outline-offset:2px}
-.sr{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
-.stage{background:#f4f5f6;border-radius:4px;overflow:hidden;min-height:220px}
+body{margin:0;background:#fff;color:var(--fg);font:16px/1.5 Lato,-apple-system,"Helvetica Neue",Arial,sans-serif}
+a{color:#1f5f80}h1,h2,h3{font-weight:700;line-height:1.25;margin:0}h1{font-size:28px}h2{font-size:20px}
+button,select,input,.btn{font:inherit;color:inherit}
+button,select,.btn{min-height:44px;padding:8px 16px;background:#fff;border:1px solid #aab4ba;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
+button:hover,.btn:hover{background:var(--soft)}button:disabled{opacity:.45;cursor:default}
+.primary{background:var(--acc);border-color:var(--acc);color:#fff}.primary:hover{background:#213c4a}
+input:not([type=range]):not([type=file]){min-height:44px;padding:8px 12px;border:1px solid #aab4ba;border-radius:4px;background:#fff;width:100%}
+:focus-visible,.btn:focus-within{outline:2px solid #2d86b3;outline-offset:2px}
+.link{border:0;min-height:0;padding:4px 0;background:none!important;color:#1f5f80;text-decoration:underline}
+.wrap{max-width:1080px;margin:auto;padding:0 20px}
+header{background:var(--acc);color:#fff}header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:0 28px}
+.brand{color:#fff;text-decoration:none;font-weight:700;font-size:20px;padding:14px 0}
+nav{display:flex;gap:22px;flex:1}nav a{color:#dbe6ec;text-decoration:none;padding:14px 0 11px;border-bottom:3px solid transparent;white-space:nowrap}
+nav a[aria-current]{color:#fff;border-color:#e3b65b}
+#acct{font-size:14px;padding:8px 0;overflow-wrap:anywhere}#acct a,#acct button{color:#fff}
+main.wrap{padding-top:28px;padding-bottom:56px;min-height:70vh}.mut{color:var(--mut)}.small{font-size:14px}
+.cat{display:grid;grid-template-columns:220px minmax(0,1fr);gap:36px;margin-top:20px}
+.filters{display:grid;gap:14px;align-content:start}.filters label,.form label{display:grid;gap:4px;font-size:14px}.filters .link{justify-self:start}.filters select{width:100%;justify-content:start}
+.coinrow{display:grid;grid-template-columns:92px minmax(0,1fr);gap:18px;align-items:center;padding:14px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+.coinrow:hover{background:var(--soft)}.coinrow b{color:#1f5f80;font-size:17px}.pic{display:grid;place-items:center}
+.own{color:#2c6a3f;font-weight:700}
+.detail{display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px;margin-top:18px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 12px 9px 0;border-top:1px solid var(--line);vertical-align:top}.spec th{width:34%;font-weight:400;color:var(--mut)}
+.scroll{overflow-x:auto}.form{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:12px}.form input{width:110px!important}
+section>h2{margin:28px 0 10px}.stats{display:flex;flex-wrap:wrap;gap:8px 36px;margin:16px 0 22px}.stats b{font-size:24px;display:block;line-height:1.2}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.scan{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:36px}
+.sr{position:absolute;width:1px;height:1px;opacity:0}.stage{background:var(--soft);min-height:240px;border-radius:4px;overflow:hidden}
 canvas,video{display:block;width:100%;height:auto;touch-action:manipulation}
-.hint{color:var(--mut);font-size:14px;margin:10px 0}
-details{font-size:14px;color:var(--mut)}summary{cursor:pointer;padding:8px 0}
-details label{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0}
-.bins{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:0 16px}
-.bin{border-top:2px solid var(--line);padding:10px 0 14px}.bin b{display:block;font-size:26px;font-weight:400;line-height:1.2}
-.bin small{color:var(--mut)}.unk{color:#a8321f}
-.total{font-size:20px;border-top:1px solid var(--line);padding-top:12px}
-.authbox{max-width:360px;margin:16px auto}
-.authbox label{display:block;font-size:14px;margin-bottom:12px}
-.authbox input{display:block;width:100%;min-height:44px;margin-top:4px;padding:8px 12px;font:inherit;border:1px solid #b9bfc3;border-radius:4px;background:#fff;color:var(--fg)}
-.authbox button{width:100%}#authSwap{border:0;text-decoration:underline}
-button:disabled{opacity:.45;cursor:default}
-body{padding:24px 20px 40px}
-.top{max-width:1060px;margin:0 auto 20px}.top h1{font-weight:400;font-size:32px;margin:0}
+details label{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}summary{cursor:pointer;padding:8px 0}
+.bins{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:0 16px;margin-top:10px}.bin{border-top:2px solid;padding:8px 0 14px}.bin b{display:block;font-size:26px;line-height:1.2}
+.total{font-size:20px;border-top:1px solid var(--line);padding-top:12px}.unk,.err{color:#a8321f}
+.authbox{max-width:360px;margin:auto}.authbox form{display:grid;gap:12px;margin:16px 0 8px}.authbox label{display:grid;gap:4px;font-size:14px}
+.prog{display:grid;grid-template-columns:110px minmax(80px,320px) auto;gap:6px 14px;align-items:center;margin-top:10px}progress{width:100%;height:10px;accent-color:var(--acc)}
+@media(max-width:760px){.cat,.detail,.scan{grid-template-columns:minmax(0,1fr);gap:22px}.filters{grid-template-columns:1fr 1fr}.filters .wide{grid-column:1/-1}nav{order:3;flex-basis:100%;gap:20px}.brand{flex:1}h1{font-size:24px}}
 </style></head><body>
-<header class="top"><h1>Coin Sorter</h1><div class="acct" id="acct"></div></header>
-<section id="auth" class="authbox" hidden>
-  <h2 id="authTitle">Sign in</h2>
-  <form id="authForm" novalidate>
-    <label>Email<input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off"></label>
-    <label>Password<input id="pw" type="password"></label>
-    <div id="pw2wrap" hidden><label>Confirm password<input id="pw2" type="password" autocomplete="new-password"></label></div>
-    <button class="primary" id="authGo" type="submit">Sign in</button>
-    <p id="authErr" class="unk hint" role="alert" style="color:#a8321f"></p>
-  </form>
-  <button id="authSwap" type="button"></button>
-  <p class="hint">Your account is saved in this browser only, so please don't reuse a password from another site.</p>
-</section>
-<main id="app" hidden>
-  <section>
-    <p style="margin:0 0 14px">Lay your US coins on a plain sheet of paper with a little space between them, then take a photo from straight above.</p>
-    <div class="row">
-      <label class="btn primary">Take a photo<input class="sr" id="shot" type="file" accept="image/*" capture="environment"></label>
-      <label class="btn">Choose a photo<input class="sr" id="file" type="file" accept="image/*"></label>
-      <button id="camBtn" type="button">Use live camera</button><button id="snapBtn" type="button" disabled>Scan</button>
-    </div>
-    <div class="stage"><video id="video" playsinline muted hidden></video><canvas id="canvas"></canvas></div>
-    <p class="hint" id="hint" aria-live="polite">Your photo will show up here. It stays on your device.</p>
-    <details><summary>Not quite right?</summary>
-      <label>Biggest coin in the photo <select id="ref"></select></label>
-      <label>Pick up fainter coins <input id="sens" type="range" min="10" max="90" value="50"></label>
-      <button id="rescan" type="button">Look again</button>
-    </details>
-  </section>
-  <section>
-    <h3>Your coins</h3>
-    <div class="bins" id="bins"></div>
-    <div class="total"><span id="total">$0.00</span> from <span id="count">0</span> coins</div>
-    <div id="aiOut" hidden></div><button id="aiBtn" hidden></button>
-  </section>
+<header><div class="wrap"><a class="brand" href="#catalogue">Coin Sorter</a>
+<nav aria-label="Main"><a href="#catalogue">Catalogue</a><a href="#scan">Scan coins</a><a href="#collection">My page</a></nav><div id="acct"></div></div></header>
+<main class="wrap">
+<section id="v-catalogue" hidden><h1>United States coins</h1>
+ <div class="cat"><div class="filters">
+  <label class="wide">Search<input id="q" type="search" placeholder="Name, designer or year"></label>
+  <label>Denomination<select id="fd"><option value="">All</option></select></label>
+  <label>Metal<select id="fm"><option value="">All</option><option>Silver</option><option>Copper-nickel</option><option>Bronze or zinc</option><option>Brass</option></select></label>
+  <button class="link" id="clear" type="button">Clear filters</button></div>
+ <div><p class="mut small" id="n" aria-live="polite" style="margin:0 0 10px"></p><div id="list"></div></div></div></section>
+<section id="v-coin" hidden></section>
+<section id="v-collection" hidden></section>
+<section id="v-scan" hidden><h1>Scan coins</h1>
+ <p>Lay your US coins on a plain sheet of paper with a little space between them, then take a photo from straight above.</p>
+ <div class="scan"><div>
+  <div class="row"><label class="btn primary">Take a photo<input class="sr" id="shot" type="file" accept="image/*" capture="environment"></label><label class="btn">Choose a photo<input class="sr" id="file" type="file" accept="image/*"></label><button id="camBtn" type="button">Use live camera</button><button id="snapBtn" type="button" disabled>Scan</button></div>
+  <div class="stage"><video id="video" playsinline muted hidden></video><canvas id="canvas"></canvas></div>
+  <p class="mut small" id="hint" aria-live="polite">Your photo will show up here. It stays on your device.</p>
+  <details class="small"><summary>Not quite right?</summary><label>Biggest coin in the photo <select id="ref"></select></label><label>Pick up fainter coins <input id="sens" type="range" min="10" max="90" value="50"></label><button id="rescan" type="button">Look again</button></details>
+ </div><div><h2>Your coins</h2><div class="bins" id="bins"></div><div class="total"><span id="total">$0.00</span> from <span id="count">0</span> coins</div><p class="mut small">The scan goes by size, so it tells you the denomination. Click its name to find your exact coin in the catalogue.</p></div></div></section>
+<section id="v-signin" class="authbox" hidden><h1 id="authTitle">Sign in</h1>
+ <form id="authForm" novalidate><label>Email<input id="email" type="email" autocomplete="email" autocapitalize="off"></label><label>Password<input id="pw" type="password"></label><label id="pw2wrap" hidden>Confirm password<input id="pw2" type="password" autocomplete="new-password"></label><button class="primary" id="authGo" type="submit">Sign in</button><p id="authErr" class="err small" role="alert" style="margin:0"></p></form>
+ <button class="link" id="authSwap" type="button"></button><p class="mut small">Your account and collection are saved in this browser only. Please don't reuse a password from another site.</p></section>
 </main>
-<script>
-const COINS=[
+<script>const COINS=[
   {name:'Dime',mm:17.91,val:.10,col:'#b8c0cc'},
   {name:'Penny',mm:19.05,val:.01,col:'#c9794a'},
   {name:'Nickel',mm:21.21,val:.05,col:'#9fb0a8'},
@@ -82,66 +76,6 @@ const COINS=[
 const $=id=>document.getElementById(id);
 const video=$('video'),canvas=$('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
 let blobs=[],stream=null,img=null,overrides=new Map();
-
-
-/* ---- AI coin identification (Claude via sample) ---- */
-let aiCoins=[],aiBusy=false;
-const AI_COLORS=['#ff7ad9','#7affb2','#7ad1ff','#ffd27a','#c49bff','#ff9b7a'];
-async function aiIdentify(){
-  if(!img){$('aiOut').textContent='Take or upload a photo first.';return}
-  if(aiBusy)return;
-  aiBusy=true;$('aiBtn').disabled=true;$('aiOut').textContent='AI is looking at your coins…';
-  try{
-    const off=document.createElement('canvas');off.width=img.width;off.height=img.height;
-    off.getContext('2d').putImageData(img,0,0);
-    const dataUrl=off.toDataURL('image/jpeg',0.85);
-    const res=await fetch('/api/identify',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({image:dataUrl.split(',')[1]})});
-    if(res.status===429)throw {code:'rate_limited'};
-    if(!res.ok)throw new Error('HTTP '+res.status);
-    const list=await res.json();
-    aiCoins=Array.isArray(list)?list.filter(c=>c&&isFinite(c.x)&&isFinite(c.y)):[];
-    draw();renderAI();
-  }catch(e){
-    $('aiOut').textContent=e&&e.code==='rate_limited'?'Too many requests — try again in a minute.':'AI identify failed. Try again.';
-  }finally{aiBusy=false;$('aiBtn').disabled=false}
-}
-function renderAI(){
-  const out=$('aiOut');out.textContent='';
-  if(!aiCoins.length){out.textContent='AI found no coins.';return}
-  const groups=new Map();
-  aiCoins.forEach((c,i)=>{
-    const key=String(c.country||'?')+'|'+String(c.name||'?');
-    const g=groups.get(key)||{country:String(c.country||'Unknown'),name:String(c.name||'Unknown'),face:String(c.face||''),n:0,usd:0,known:true,idx:[]};
-    g.n++;g.idx.push(i+1);if(typeof c.usd==='number')g.usd+=c.usd;else g.known=false;groups.set(key,g);
-  });
-  const ul=document.createElement('div');ul.className='bins';let total=0,all=true;
-  groups.forEach(g=>{
-    const d=document.createElement('div');d.className='bin';
-    const b=document.createElement('b');b.textContent=g.n;d.append(b);
-    d.append(document.createTextNode(g.name));d.append(document.createElement('br'));
-    const s=document.createElement('small');
-    s.textContent=g.country+(g.face?' · '+g.face:'')+(g.known?' · ≈$'+g.usd.toFixed(2):'');
-    d.append(s);ul.append(d);
-    if(g.known)total+=g.usd;else all=false;
-  });
-  out.append(ul);
-  const t=document.createElement('div');t.className='total';
-  t.textContent=aiCoins.length+' coins · ≈$'+total.toFixed(2)+(all?'':' (some unsure)')+' in face value';
-  out.append(t);
-}
-function drawAI(){
-  if(!aiCoins.length)return;
-  const fs=Math.max(14,canvas.width/40);ctx.font=`bold ${fs}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';
-  aiCoins.forEach((c,i)=>{
-    const x=c.x*canvas.width,y=c.y*canvas.height,r=fs*0.8;
-    ctx.fillStyle=AI_COLORS[i%AI_COLORS.length];ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
-    ctx.fillStyle='#111';ctx.fillText(String(i+1),x,y+1);
-  });
-  ctx.textBaseline='alphabetic';
-}
-$('aiBtn').onclick=aiIdentify;
-
-/* ---- Email + password accounts (stored on THIS device only) ---- */
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}},del(k){try{localStorage.removeItem(k)}catch(e){delete mem[k]}}};
 const mem={};
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -152,42 +86,122 @@ async function hashPw(pw,saltHex){
   return {salt:hex(salt),hash:hex(bits)};
 }
 const accounts=()=>{try{return JSON.parse(store.get('cs_accounts')||'{}')}catch(e){return {}}};
-let authMode='in';
-function showAuth(on){$('auth').hidden=!on;$('app').hidden=on}
-function setMode(m){
-  authMode=m;$('authTitle').textContent=m==='in'?'Sign in':'Create account';
-  $('pw2wrap').hidden=m==='in';$('authGo').textContent=m==='in'?'Sign in':'Sign up';
-  $('authSwap').textContent=m==='in'?'No account? Sign up':'Have an account? Sign in';
-  $('pw').autocomplete=m==='in'?'current-password':'new-password';$('authErr').textContent='';
+
+/* id | denomination | name | first year | last year (0 = still made) | metal group | composition | grams | mm | edge | obverse | reverse | designer | note */
+const CAT=`
+indian-cent|Penny|Indian Head cent|1859|1909|Bronze or zinc|Bronze (copper-nickel before 1864)|3.11|19.05|Plain|Liberty wearing a feathered headdress|ONE CENT inside a wreath|James B. Longacre|The copper-nickel coins of 1859–1864 are heavier, at 4.67 g.
+wheat-cent|Penny|Lincoln cent, wheat reverse|1909|1958|Bronze or zinc|Bronze (95% copper)|3.11|19.05|Plain|Abraham Lincoln facing right|ONE CENT between two ears of wheat|Victor David Brenner|In 1943 it was made of zinc-coated steel to save copper for the war.
+memorial-cent|Penny|Lincoln cent, Memorial reverse|1959|2008|Bronze or zinc|95% copper to 1982, then copper-plated zinc|3.11|19.05|Plain|Abraham Lincoln facing right|Lincoln Memorial|Victor David Brenner, Frank Gasparro|The change to zinc came during 1982. Zinc cents weigh 2.50 g.
+bicentennial-cent|Penny|Lincoln cent, bicentennial|2009|2009|Bronze or zinc|Copper-plated zinc|2.50|19.05|Plain|Abraham Lincoln facing right|Four designs showing stages of Lincoln's life|Victor David Brenner (obverse)|Made for one year, 200 years after Lincoln's birth.
+shield-cent|Penny|Lincoln cent, shield reverse|2010|2025|Bronze or zinc|Copper-plated zinc|2.50|19.05|Plain|Abraham Lincoln facing right|Union shield|Victor David Brenner, Lyndall Bass|The Mint stopped making cents for circulation in 2025.
+liberty-nickel|Nickel|Liberty Head nickel|1883|1912|Copper-nickel|75% copper, 25% nickel|5.00|21.2|Plain|Liberty facing left|Large Roman numeral V|Charles E. Barber|The first 1883 coins left out the word CENTS.
+buffalo-nickel|Nickel|Buffalo nickel|1913|1938|Copper-nickel|75% copper, 25% nickel|5.00|21.2|Plain|Native American man facing right|American bison|James Earle Fraser|The date sits on a high spot, so it is often worn away.
+jefferson-nickel|Nickel|Jefferson nickel|1938|2003|Copper-nickel|75% copper, 25% nickel|5.00|21.21|Plain|Thomas Jefferson facing left|Monticello|Felix Schlag|Some 1942 and all 1943–1945 nickels contain 35% silver.
+westward-nickel|Nickel|Westward Journey nickels|2004|2005|Copper-nickel|75% copper, 25% nickel|5.00|21.21|Plain|Thomas Jefferson|Four designs about the Lewis and Clark expedition|Several artists|
+jefferson-forward|Nickel|Jefferson nickel, facing forward|2006|0|Copper-nickel|75% copper, 25% nickel|5.00|21.21|Plain|Thomas Jefferson facing forward|Monticello|Jamie Franki, Felix Schlag|
+barber-dime|Dime|Barber dime|1892|1916|Silver|90% silver, 10% copper|2.50|17.9|Reeded|Liberty facing right|ONE DIME inside a wreath|Charles E. Barber|
+mercury-dime|Dime|Mercury dime|1916|1945|Silver|90% silver, 10% copper|2.50|17.9|Reeded|Liberty in a winged cap|Fasces with an olive branch|Adolph A. Weinman|Its formal name is the Winged Liberty Head dime.
+roosevelt-silver|Dime|Roosevelt dime, silver|1946|1964|Silver|90% silver, 10% copper|2.50|17.9|Reeded|Franklin D. Roosevelt facing left|Torch between olive and oak branches|John R. Sinnock|
+roosevelt-clad|Dime|Roosevelt dime, clad|1965|0|Copper-nickel|Copper core, copper-nickel layers|2.27|17.91|Reeded|Franklin D. Roosevelt facing left|Torch between olive and oak branches|John R. Sinnock|Look at the edge: a copper stripe means it is clad, not silver.
+barber-quarter|Quarter|Barber quarter|1892|1916|Silver|90% silver, 10% copper|6.25|24.3|Reeded|Liberty facing right|Heraldic eagle|Charles E. Barber|
+standing-quarter|Quarter|Standing Liberty quarter|1916|1930|Silver|90% silver, 10% copper|6.25|24.3|Reeded|Liberty standing in a gateway|Eagle in flight|Hermon A. MacNeil|
+washington-silver|Quarter|Washington quarter, silver|1932|1964|Silver|90% silver, 10% copper|6.25|24.3|Reeded|George Washington facing left|Eagle with spread wings|John Flanagan|No quarters were made in 1933.
+washington-clad|Quarter|Washington quarter, clad|1965|1998|Copper-nickel|Copper core, copper-nickel layers|5.67|24.26|Reeded|George Washington facing left|Eagle, or a colonial drummer on bicentennial coins|John Flanagan, Jack L. Ahr|Bicentennial quarters are dated 1776–1976.
+state-quarters|Quarter|50 State quarters|1999|2008|Copper-nickel|Copper core, copper-nickel layers|5.67|24.26|Reeded|George Washington facing left|One design for each of the 50 states|John Flanagan, William Cousins (obverse)|Five states a year, in the order they joined the Union.
+territory-quarters|Quarter|D.C. and U.S. Territories quarters|2009|2009|Copper-nickel|Copper core, copper-nickel layers|5.67|24.26|Reeded|George Washington facing left|Six designs, for D.C. and five territories|John Flanagan, William Cousins (obverse)|
+parks-quarters|Quarter|America the Beautiful quarters|2010|2021|Copper-nickel|Copper core, copper-nickel layers|5.67|24.26|Reeded|George Washington facing left|56 national parks and sites|John Flanagan (obverse)|
+delaware-quarter|Quarter|Crossing the Delaware quarter|2021|2021|Copper-nickel|Copper core, copper-nickel layers|5.67|24.26|Reeded|George Washington facing left|Washington crossing the Delaware River|John Flanagan, Benjamin Sowards|
+women-quarters|Quarter|American Women quarters|2022|2025|Copper-nickel|Copper core, copper-nickel layers|5.67|24.26|Reeded|George Washington facing right|20 notable American women|Laura Gardin Fraser (obverse)|
+barber-half|Half dollar|Barber half dollar|1892|1915|Silver|90% silver, 10% copper|12.50|30.6|Reeded|Liberty facing right|Heraldic eagle|Charles E. Barber|
+walking-half|Half dollar|Walking Liberty half dollar|1916|1947|Silver|90% silver, 10% copper|12.50|30.6|Reeded|Liberty walking toward the sun|Eagle on a rock|Adolph A. Weinman|
+franklin-half|Half dollar|Franklin half dollar|1948|1963|Silver|90% silver, 10% copper|12.50|30.6|Reeded|Benjamin Franklin facing right|Liberty Bell|John R. Sinnock|
+kennedy-silver|Half dollar|Kennedy half dollar, silver|1964|1970|Silver|90% silver in 1964, 40% silver from 1965|12.50|30.6|Reeded|John F. Kennedy facing left|Presidential seal|Gilroy Roberts, Frank Gasparro|The 40% silver coins weigh 11.50 g.
+kennedy-clad|Half dollar|Kennedy half dollar, clad|1971|0|Copper-nickel|Copper core, copper-nickel layers|11.34|30.61|Reeded|John F. Kennedy facing left|Presidential seal, or Independence Hall on bicentennial coins|Gilroy Roberts, Frank Gasparro|
+morgan-dollar|Dollar|Morgan dollar|1878|1921|Silver|90% silver, 10% copper|26.73|38.1|Reeded|Liberty facing left|Eagle with spread wings|George T. Morgan|None were made from 1905 to 1920.
+peace-dollar|Dollar|Peace dollar|1921|1935|Silver|90% silver, 10% copper|26.73|38.1|Reeded|Liberty with a crown of rays|Eagle resting on a rock|Anthony de Francisci|None were made from 1929 to 1933.
+eisenhower-dollar|Dollar|Eisenhower dollar|1971|1978|Copper-nickel|Copper core, copper-nickel layers|22.68|38.1|Reeded|Dwight D. Eisenhower facing left|Eagle landing on the Moon|Frank Gasparro|Some collector versions are 40% silver.
+anthony-dollar|Dollar|Susan B. Anthony dollar|1979|1999|Copper-nickel|Copper core, copper-nickel layers|8.10|26.5|Reeded|Susan B. Anthony facing right|Eagle landing on the Moon|Frank Gasparro|Made only in 1979–1981 and 1999. Easy to mistake for a quarter.
+sacagawea-dollar|Dollar|Sacagawea dollar|2000|2008|Brass|Copper core, manganese brass layers|8.10|26.49|Plain|Sacagawea carrying her son|Eagle in flight|Glenna Goodacre, Thomas D. Rogers|
+native-dollar|Dollar|Native American dollar|2009|0|Brass|Copper core, manganese brass layers|8.10|26.49|Lettered|Sacagawea carrying her son|A new design each year|Glenna Goodacre (obverse)|The date is on the edge of the coin.
+presidential-dollar|Dollar|Presidential dollars|2007|2020|Brass|Copper core, manganese brass layers|8.10|26.49|Lettered|One of the former presidents|Statue of Liberty|Don Everhart (reverse)|Issued 2007–2016 and in 2020. The date is on the edge.
+`.trim().split('\n').map(l=>{const [id,denom,name,y1,y2,metal,comp,g,mm,edge,obv,rev,by,note]=l.split('|');return{id,denom,name,y1:+y1,y2:+y2,metal,comp,g,mm:+mm,edge,obv,rev,by,note}});
+const VAL={Penny:.01,Nickel:.05,Dime:.1,Quarter:.25,'Half dollar':.5,Dollar:1},FACE={Penny:'1¢',Nickel:'5¢',Dime:'10¢',Quarter:'25¢','Half dollar':'50¢',Dollar:'$1'};
+const THISYEAR=new Date().getFullYear();
+const yrs=c=>!c.y2?'since '+c.y1:c.y1===c.y2?''+c.y1:c.y1+'–'+c.y2;
+const esc=s=>String(s).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';');
+const TONE={Silver:['#dfe3e6','#7d878d'],'Copper-nickel':['#cdd2d3','#737c80'],'Bronze or zinc':['#d39a70','#80492a'],Brass:['#dcc07a','#86682a']};
+function pic(c,s){const r=c.mm*s/2,d=c.mm*s+4,m=d/2,[a,b]=TONE[c.metal];
+ return '<svg width="'+d+'" height="'+d+'" viewBox="0 0 '+d+' '+d+'" aria-hidden="true"><circle cx="'+m+'" cy="'+m+'" r="'+r+'" fill="'+a+'" stroke="'+b+'" stroke-width="2"'+(c.edge==='Reeded'?' stroke-dasharray="1.6 1"':'')+'/><circle cx="'+m+'" cy="'+m+'" r="'+r*.86+'" fill="none" stroke="'+b+'" opacity=".55"/><text x="'+m+'" y="'+m+'" dy=".35em" text-anchor="middle" font-size="'+r*.62+'" font-weight="700" fill="'+b+'">'+FACE[c.denom]+'</text></svg>'}
+
+/* collection (per account, this browser only) */
+let me=null;const key=()=>'cs_coll_'+me;
+const coll=()=>{if(!me)return[];try{const a=JSON.parse(store.get(key())||'[]');return Array.isArray(a)?a.filter(x=>CAT.some(c=>c.id===x.id)):[]}catch(e){return[]}};
+const save=a=>store.set(key(),JSON.stringify(a));
+const owned=id=>coll().filter(x=>x.id===id).reduce((n,x)=>n+x.qty,0);
+
+/* catalogue */
+Object.keys(VAL).forEach(d=>$('fd').add(new Option(d,d)));
+function list(){
+ const q=$('q').value.trim().toLowerCase(),d=$('fd').value,m=$('fm').value,y=/^\d{4}$/.test(q)?+q:0;
+ const r=CAT.filter(c=>(!d||c.denom===d)&&(!m||c.metal===m)&&(!q||(y?c.y1<=y&&y<=(c.y2||THISYEAR):q.split(/\s+/).every(w=>(c.name+' '+c.denom+' '+c.by+' '+c.obv+' '+c.rev+(c.denom==='Penny'?' penny':'')).toLowerCase().includes(w)))));
+ $('n').textContent=r.length+(r.length===1?' coin':' coins')+'. Drawings show size and metal, not the real design.';
+ $('list').innerHTML=r.map(c=>{const o=owned(c.id);return '<a class="coinrow" href="#'+c.id+'"><span class="pic">'+pic(c,2.2)+'</span><span><b>'+esc(c.name)+'</b><br>'+yrs(c)+' · '+esc(c.comp)+'<br><span class="mut small">'+c.g+' g · '+c.mm+' mm'+(o?' · <span class="own">You have '+o+'</span>':'')+'</span></span></a>'}).join('')||'<p>No coins match. Try a different search, or clear the filters.</p>';
 }
+['q','fd','fm'].forEach(i=>$(i).addEventListener('input',list));
+$('clear').onclick=()=>{$('q').value=$('fd').value=$('fm').value='';list()};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-denom]');if(a){$('q').value=$('fm').value='';$('fd').value=a.dataset.denom}});
+
+/* coin page */
+function coinPage(c){
+ const row=(k,v)=>v?'<tr><th scope="row">'+k+'</th><td>'+esc(v)+'</td></tr>':'';
+ const mine=coll().map((x,i)=>({...x,i})).filter(x=>x.id===c.id),last=c.y2||THISYEAR;
+ $('v-coin').innerHTML='<a href="#catalogue">Back to catalogue</a><div class="detail"><div class="pic" style="align-content:start">'+pic(c,5.8)+'<p class="mut small" style="text-align:center">Drawing to scale with the other coins, not the real design</p></div><div><h1>'+esc(c.name)+'</h1><p class="mut" style="margin:4px 0 16px">United States, '+yrs(c)+'</p><table class="spec">'
+ +row('Value',c.denom==='Penny'?'1 cent':c.denom==='Dollar'?'1 dollar':c.denom==='Half dollar'?'Half dollar (50 cents)':Math.round(VAL[c.denom]*100)+' cents')+row('Composition',c.comp)+row('Weight',c.g+' g')+row('Diameter',c.mm+' mm')+row('Edge',c.edge)+row('Front (obverse)',c.obv)+row('Back (reverse)',c.rev)+row('Designer',c.by)+row('Good to know',c.note)+'</table>'
+ +'<section><h2>In your collection</h2>'+(me?(mine.length?mine.map(x=>'<div>'+x.qty+' × '+x.year+', '+esc(x.grade)+' <button class="link" data-del="'+x.i+'">Remove</button></div>').join(''):'<p class="mut" style="margin:0">You haven\'t added this coin yet.</p>')
+ +'<form class="form" id="add" novalidate><label>Year<input id="ay" inputmode="numeric" value="'+(c.y1===last?last:'')+'" placeholder="'+c.y1+'–'+last+'"></label><label>Condition<select id="ag"><option>Not graded</option><option>Good</option><option>Very good</option><option>Fine</option><option>Very fine</option><option>Extremely fine</option><option>About uncirculated</option><option>Uncirculated</option></select></label><label>How many<input id="aq" inputmode="numeric" value="1"></label><button class="primary">Add to collection</button></form><p class="err small" id="ae" role="alert"></p>'
+ :'<p style="margin:0"><a href="#signin">Sign in</a> to keep track of the ones you own.</p>')+'</section></div></div>';
+ if(me)$('add').onsubmit=e=>{e.preventDefault();const y=+$('ay').value,n=+$('aq').value;
+  if(!Number.isInteger(y)||y<c.y1||y>last){$('ae').textContent='Enter a year from '+c.y1+' to '+last+'.';return}
+  if(!Number.isInteger(n)||n<1||n>9999){$('ae').textContent='Enter how many you have, from 1 to 9999.';return}
+  const a=coll(),g=$('ag').value,s=a.find(x=>x.id===c.id&&x.year===y&&x.grade===g);if(s)s.qty+=n;else a.push({id:c.id,year:y,grade:g,qty:n});save(a);coinPage(c)};
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const a=coll();a.splice(+b.dataset.del,1);save(a);route()});
+
+/* collection page */
+function collPage(){
+ const a=coll(),by=id=>CAT.find(c=>c.id===id),n=a.reduce((s,x)=>s+x.qty,0),v=a.reduce((s,x)=>s+x.qty*VAL[by(x.id).denom],0),t=new Set(a.map(x=>x.id)).size;
+ $('v-collection').innerHTML='<h1>My collection</h1><p class="mut" style="margin:4px 0 0">'+esc(me)+'</p>'+(a.length?'<div class="stats"><div><b>'+n+'</b>coins</div><div><b>'+t+' of '+CAT.length+'</b>types in the catalogue</div><div><b>$'+v.toFixed(2)+'</b>face value</div></div><h2>Progress</h2><div class="prog">'+Object.keys(VAL).map(d=>{const all=CAT.filter(c=>c.denom===d),have=all.filter(c=>a.some(x=>x.id===c.id)).length;return '<a href="#catalogue" data-denom="'+d+'">'+d+'</a><progress max="'+all.length+'" value="'+have+'" aria-label="'+d+'"></progress><span class="small">'+have+' of '+all.length+'</span>'}).join('')+'</div><h2 style="margin:28px 0 10px">Coins you own</h2><div class="scroll"><table><thead><tr><th>Coin</th><th>Year</th><th>Condition</th><th>Quantity</th><th></th></tr></thead><tbody>'
+ +a.map((x,i)=>({...x,i})).sort((p,q)=>CAT.indexOf(by(p.id))-CAT.indexOf(by(q.id))||p.year-q.year).map(x=>'<tr><td><a href="#'+x.id+'">'+esc(by(x.id).name)+'</a></td><td>'+x.year+'</td><td>'+esc(x.grade)+'</td><td>'+x.qty+'</td><td><button class="link" data-del="'+x.i+'">Remove</button></td></tr>').join('')+'</tbody></table></div><p class="mut small">Face value is what the coins are worth as money. Old or silver coins can be worth more to collectors.</p>'
+ :'<p>Nothing here yet. Open a coin in the <a href="#catalogue">catalogue</a> and add the ones you own.</p>')}
+
+/* accounts */
+let authMode='in',after='collection';
+function setMode(m){authMode=m;const i=m==='in';$('authTitle').textContent=i?'Sign in':'Create account';$('pw2wrap').hidden=i;$('authGo').textContent=i?'Sign in':'Create account';$('authSwap').textContent=i?'New here? Create an account':'Already have an account? Sign in';$('pw').autocomplete=i?'current-password':'new-password';$('authErr').textContent=''}
 $('authSwap').onclick=()=>setMode(authMode==='in'?'up':'in');
-$('authForm').addEventListener('submit',async e=>{
-  e.preventDefault();const err=$('authErr');err.textContent='';
-  const email=$('email').value.trim().toLowerCase(),pw=$('pw').value;
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent='Enter a valid email.';return}
-  if(pw.length<6){err.textContent='Password must be at least 6 characters.';return}
-  const acc=accounts();
-  try{
-    if(authMode==='up'){
-      if($('pw2').value!==pw){err.textContent='Passwords do not match.';return}
-      if(acc[email]){err.textContent='That email already has an account. Sign in instead.';return}
-      acc[email]=await hashPw(pw);store.set('cs_accounts',JSON.stringify(acc));
-    }else{
-      const a=acc[email];
-      if(!a||(await hashPw(pw,a.salt)).hash!==a.hash){err.textContent='Wrong email or password.';return}
-    }
-    store.set('cs_session',email);$('pw').value=$('pw2').value='';enterApp(email);
-  }catch(x){err.textContent='Could not complete sign-in on this browser.'}
-});
-function enterApp(email){
-  showAuth(false);const el=$('acct');el.textContent='';el.append(document.createTextNode(email+'  '));
-  const o=document.createElement('a');o.href='#';o.textContent='Sign out';o.style.color='var(--acc)';
-  o.onclick=ev=>{ev.preventDefault();store.del('cs_session');el.textContent='';showAuth(true);setMode('in')};el.append(o);
+$('authForm').addEventListener('submit',async e=>{e.preventDefault();const err=$('authErr');err.textContent='';const email=$('email').value.trim().toLowerCase(),pw=$('pw').value,acc=accounts();
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent='Enter a valid email address.';return}
+ if(pw.length<6){err.textContent='Use a password with at least 6 characters.';return}
+ const has=Object.prototype.hasOwnProperty.call(acc,email);
+ try{if(authMode==='up'){if($('pw2').value!==pw){err.textContent='The passwords don\'t match.';return}if(has){err.textContent='That email already has an account. Sign in instead.';return}acc[email]=await hashPw(pw);store.set('cs_accounts',JSON.stringify(acc))}
+ else if(!has||(await hashPw(pw,acc[email].salt)).hash!==acc[email].hash){err.textContent='Wrong email or password.';return}
+ store.set('cs_session',email);me=email;$('pw').value=$('pw2').value='';acctBar();if(location.hash==='#'+after)route();else location.hash=after}catch(x){err.textContent='Sign-in didn\'t work in this browser.'}});
+function acctBar(){const el=$('acct');el.textContent='';if(me){const b=document.createElement('button');b.className='link';b.textContent='Sign out';b.onclick=()=>{store.del('cs_session');me=null;acctBar();route()};el.append(me+'  ',b)}else{const a=document.createElement('a');a.href='#signin';a.textContent='Sign in';el.append(a)}}
+
+/* pages */
+let prev='catalogue';
+function route(){
+ let h=location.hash.slice(1)||'catalogue';const c=CAT.find(x=>x.id===h);
+ let v=c?'coin':['catalogue','scan','collection','signin'].includes(h)?h:'catalogue';
+ if(v==='collection'&&!me){after='collection';v='signin'}else if(v==='signin')after=CAT.some(x=>x.id===prev)?prev:'collection';
+ if(v!=='scan'&&stream){stream.getTracks().forEach(t=>t.stop());stream=null;video.hidden=true;canvas.hidden=false;$('snapBtn').disabled=true}
+ ['catalogue','coin','collection','scan','signin'].forEach(x=>$('v-'+x).hidden=x!==v);
+ if(v==='catalogue')list();if(v==='coin')coinPage(c);if(v==='collection')collPage();if(v==='signin')setMode(authMode);
+ document.querySelectorAll('nav a').forEach(a=>{const on=a.hash==='#'+(v==='coin'?'catalogue':h);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+ document.title=(c?c.name+' – ':'')+'Coin Sorter';
+ if(h!==prev)scrollTo(0,0);prev=h;
 }
-setMode('in');
-{const s=store.get('cs_session');if(s&&accounts()[s])enterApp(s);else showAuth(true)}
-
-
+{const s=store.get('cs_session');if(s&&Object.prototype.hasOwnProperty.call(accounts(),s))me=s}
+addEventListener('hashchange',route);
 COINS.forEach((c,i)=>$('ref').add(new Option(c.name,i)));
 $('ref').add(new Option('Quarter (default)','auto'),0); $('ref').value='auto';
 
@@ -220,7 +234,7 @@ $('sens').oninput=()=>img&&analyze();
 $('ref').onchange=()=>classify();
 
 function analyze(fresh){
-  const {width:W,height:H,data}=img;overrides.clear();if(fresh){aiCoins=[];$('aiOut').textContent='';}
+  const {width:W,height:H,data}=img;overrides.clear();
   // background colour = median of border pixels
   const b=[[],[],[]];const push=i=>{for(let k=0;k<3;k++)b[k].push(data[i*4+k])};
   for(let x=0;x<W;x++){push(x);push((H-1)*W+x)}
@@ -302,7 +316,6 @@ function draw(){
     ctx.fillStyle='rgba(0,0,0,.7)';const w=ctx.measureText(t).width+10;
     ctx.fillRect(o.cx-w/2,y-fs,w,fs*1.3);ctx.fillStyle=ctx.strokeStyle;ctx.fillText(t,o.cx,y);
   });
-  drawAI();
 }
 
 function render(){
@@ -311,7 +324,7 @@ function render(){
   let html='',total=0;
   for(let k=COINS.length-1;k>=0;k--){
     total+=cnt[k]*COINS[k].val;
-    html+=`<div class="bin" style="border-color:${cnt[k]?COINS[k].col:'var(--line)'}"><b>${cnt[k]}</b>${COINS[k].name}<br><small>$${(cnt[k]*COINS[k].val).toFixed(2)}</small></div>`;
+    html+=`<div class="bin" style="border-color:${cnt[k]?COINS[k].col:'var(--line)'}"><b>${cnt[k]}</b><a href="#catalogue" data-denom="${COINS[k].name}">${COINS[k].name}</a><br><small>$${(cnt[k]*COINS[k].val).toFixed(2)}</small></div>`;
   }
   if(unk)html+=`<div class="bin"><b class="unk">${unk}</b>Not sure<br><small>tap it to fix</small></div>`;
   $('bins').innerHTML=html;$('total').textContent='$'+total.toFixed(2);$('count').textContent=blobs.length;
@@ -326,4 +339,6 @@ canvas.addEventListener('click',e=>{
   classify();
 });
 render();
+
+acctBar();route();
 </script></body></html>
