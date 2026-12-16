@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Coin Sorter</title><meta name="description" content="Look up US coins, keep track of your collection, and count coins from a photo.">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Coin Sorter</title><meta name="description" content="Identify a coin from a photo, look up US coins, and keep track of your collection.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap">
 <style>
 :root{--fg:#263238;--mut:#5f6b72;--line:#d9dee1;--acc:#2f5163;--soft:#f3f5f6}
@@ -37,12 +37,15 @@ canvas,video{display:block;width:100%;height:auto;touch-action:manipulation}
 details label{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}summary{cursor:pointer;padding:8px 0}
 .bins{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:0 16px;margin-top:10px}.bin{border-top:2px solid;padding:8px 0 14px}.bin b{display:block;font-size:26px;line-height:1.2}
 .total{font-size:20px;border-top:1px solid var(--line);padding-top:12px}.unk,.err{color:#a8321f}
+.ident{display:grid;grid-template-columns:320px minmax(0,1fr);gap:40px;margin-top:20px}.sides{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.side{position:relative;display:grid;place-items:center;aspect-ratio:1;border:1px dashed #8d999f;border-radius:4px;cursor:pointer;overflow:hidden;text-align:center;padding:6px}.side:hover{background:var(--soft)}.side:focus-within{outline:2px solid #2d86b3;outline-offset:2px}.side img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.panel{background:var(--soft);border-radius:4px;padding:18px 20px;margin:20px 0}.panel p{margin:8px 0}h2.big{font-size:26px}.note{background:#fbf3df;padding:10px 14px;border-radius:4px}#idOut a.btn{text-decoration:none}
 .authbox{max-width:360px;margin:auto}.authbox form{display:grid;gap:12px;margin:16px 0 8px}.authbox label{display:grid;gap:4px;font-size:14px}
 .prog{display:grid;grid-template-columns:110px minmax(80px,320px) auto;gap:6px 14px;align-items:center;margin-top:10px}progress{width:100%;height:10px;accent-color:var(--acc)}
-@media(max-width:760px){.cat,.detail,.scan{grid-template-columns:minmax(0,1fr);gap:22px}.filters{grid-template-columns:1fr 1fr}.filters .wide{grid-column:1/-1}nav{order:3;flex-basis:100%;gap:20px}.brand{flex:1}h1{font-size:24px}}
+@media(max-width:760px){.cat,.detail,.scan,.ident{grid-template-columns:minmax(0,1fr);gap:22px}.filters{grid-template-columns:1fr 1fr}.filters .wide{grid-column:1/-1}nav{order:3;flex-basis:100%;gap:20px}.brand{flex:1}h1{font-size:24px}}
 </style></head><body>
 <header><div class="wrap"><a class="brand" href="#catalogue">Coin Sorter</a>
-<nav aria-label="Main"><a href="#catalogue">Catalogue</a><a href="#scan">Scan coins</a><a href="#collection">My page</a></nav><div id="acct"></div></div></header>
+<nav aria-label="Main"><a href="#catalogue">Catalogue</a><a href="#identify">Identify</a><a href="#scan">Count coins</a><a href="#collection">My page</a></nav><div id="acct"></div></div></header>
 <main class="wrap">
 <section id="v-catalogue" hidden><h1>United States coins</h1>
  <div class="cat"><div class="filters">
@@ -53,14 +56,25 @@ details label{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px
  <div><p class="mut small" id="n" aria-live="polite" style="margin:0 0 10px"></p><div id="list"></div></div></div></section>
 <section id="v-coin" hidden></section>
 <section id="v-collection" hidden></section>
-<section id="v-scan" hidden><h1>Scan coins</h1>
+<section id="v-identify" hidden><h1>Identify a coin</h1>
+ <p>Photograph one coin from any country. You'll get the country, date, rarity, estimated value and more. Both sides give the best answer.</p>
+ <div id="keyBox" class="panel" hidden><h2>Add your Claude API key</h2><p>The AI needs a paid key from <a href="https://platform.claude.com/" target="_blank" rel="noopener">platform.claude.com</a>. Each coin costs a few cents, so set a low spending limit there first.</p>
+ <form id="keyForm" class="form" novalidate><label>API key<input id="key" type="password" autocomplete="off" style="width:min(340px,75vw)!important"></label><button class="primary">Save key</button></form><p class="err small" id="keyErr" role="alert"></p><p class="mut small" style="margin:0">It's saved in this browser only and sent only to Claude. Don't add it on a shared computer.</p></div>
+ <div class="ident"><div><div class="sides">
+  <label class="side"><span id="t0">Add the front</span><img id="i0" alt="Front of your coin" hidden><input class="sr" id="p0" type="file" accept="image/*"></label>
+  <label class="side"><span id="t1">Add the back</span><img id="i1" alt="Back of your coin" hidden><input class="sr" id="p1" type="file" accept="image/*"></label></div>
+  <div class="row"><button class="primary" id="idGo" type="button" disabled>Identify this coin</button></div><p class="err" id="idErr" role="alert" style="margin:0"></p>
+  <p class="mut small">Fill the frame with the coin, in bright light without glare. The photos are sent to Claude to be identified.</p>
+  <p class="mut small" id="keyOn" hidden>Your API key is saved in this browser. <button class="link" id="keyOff" type="button">Remove key</button></p></div>
+ <div id="idOut" aria-live="polite"></div></div></section>
+<section id="v-scan" hidden><h1>Count US coins</h1>
  <p>Lay your US coins on a plain sheet of paper with a little space between them, then take a photo from straight above.</p>
  <div class="scan"><div>
   <div class="row"><label class="btn primary">Take a photo<input class="sr" id="shot" type="file" accept="image/*" capture="environment"></label><label class="btn">Choose a photo<input class="sr" id="file" type="file" accept="image/*"></label><button id="camBtn" type="button">Use live camera</button><button id="snapBtn" type="button" disabled>Scan</button></div>
   <div class="stage"><video id="video" playsinline muted hidden></video><canvas id="canvas"></canvas></div>
   <p class="mut small" id="hint" aria-live="polite">Your photo will show up here. It stays on your device.</p>
   <details class="small"><summary>Not quite right?</summary><label>Biggest coin in the photo <select id="ref"></select></label><label>Pick up fainter coins <input id="sens" type="range" min="10" max="90" value="50"></label><button id="rescan" type="button">Look again</button></details>
- </div><div><h2>Your coins</h2><div class="bins" id="bins"></div><div class="total"><span id="total">$0.00</span> from <span id="count">0</span> coins</div><p class="mut small">The scan goes by size, so it tells you the denomination. Click its name to find your exact coin in the catalogue.</p></div></div></section>
+ </div><div><h2>Your coins</h2><div class="bins" id="bins"></div><div class="total"><span id="total">$0.00</span> from <span id="count">0</span> coins</div><p class="mut small">This goes by size, so it only works for US coins. To find out about one coin, from any country, use <a href="#identify">Identify</a>.</p></div></div></section>
 <section id="v-signin" class="authbox" hidden><h1 id="authTitle">Sign in</h1>
  <form id="authForm" novalidate><label>Email<input id="email" type="email" autocomplete="email" autocapitalize="off"></label><label>Password<input id="pw" type="password"></label><label id="pw2wrap" hidden>Confirm password<input id="pw2" type="password" autocomplete="new-password"></label><button class="primary" id="authGo" type="submit">Sign in</button><p id="authErr" class="err small" role="alert" style="margin:0"></p></form>
  <button class="link" id="authSwap" type="button"></button><p class="mut small">Your account and collection are saved in this browser only. Please don't reuse a password from another site.</p></section>
@@ -135,7 +149,7 @@ function pic(c,s){const r=c.mm*s/2,d=c.mm*s+4,m=d/2,[a,b]=TONE[c.metal];
 
 /* collection (per account, this browser only) */
 let me=null;const key=()=>'cs_coll_'+me;
-const coll=()=>{if(!me)return[];try{const a=JSON.parse(store.get(key())||'[]');return Array.isArray(a)?a.filter(x=>CAT.some(c=>c.id===x.id)):[]}catch(e){return[]}};
+const coll=()=>{if(!me)return[];try{const a=JSON.parse(store.get(key())||'[]');return Array.isArray(a)?a.filter(x=>CAT.some(c=>c.id===x.id)||(x.c&&x.c.name)):[]}catch(e){return[]}};
 const save=a=>store.set(key(),JSON.stringify(a));
 const owned=id=>coll().filter(x=>x.id===id).reduce((n,x)=>n+x.qty,0);
 
@@ -169,10 +183,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(
 
 /* collection page */
 function collPage(){
- const a=coll(),by=id=>CAT.find(c=>c.id===id),n=a.reduce((s,x)=>s+x.qty,0),v=a.reduce((s,x)=>s+x.qty*VAL[by(x.id).denom],0),t=new Set(a.map(x=>x.id)).size;
- $('v-collection').innerHTML='<h1>My collection</h1><p class="mut" style="margin:4px 0 0">'+esc(me)+'</p>'+(a.length?'<div class="stats"><div><b>'+n+'</b>coins</div><div><b>'+t+' of '+CAT.length+'</b>types in the catalogue</div><div><b>$'+v.toFixed(2)+'</b>face value</div></div><h2>Progress</h2><div class="prog">'+Object.keys(VAL).map(d=>{const all=CAT.filter(c=>c.denom===d),have=all.filter(c=>a.some(x=>x.id===c.id)).length;return '<a href="#catalogue" data-denom="'+d+'">'+d+'</a><progress max="'+all.length+'" value="'+have+'" aria-label="'+d+'"></progress><span class="small">'+have+' of '+all.length+'</span>'}).join('')+'</div><h2 style="margin:28px 0 10px">Coins you own</h2><div class="scroll"><table><thead><tr><th>Coin</th><th>Year</th><th>Condition</th><th>Quantity</th><th></th></tr></thead><tbody>'
- +a.map((x,i)=>({...x,i})).sort((p,q)=>CAT.indexOf(by(p.id))-CAT.indexOf(by(q.id))||p.year-q.year).map(x=>'<tr><td><a href="#'+x.id+'">'+esc(by(x.id).name)+'</a></td><td>'+x.year+'</td><td>'+esc(x.grade)+'</td><td>'+x.qty+'</td><td><button class="link" data-del="'+x.i+'">Remove</button></td></tr>').join('')+'</tbody></table></div><p class="mut small">Face value is what the coins are worth as money. Old or silver coins can be worth more to collectors.</p>'
- :'<p>Nothing here yet. Open a coin in the <a href="#catalogue">catalogue</a> and add the ones you own.</p>')}
+ const a=coll(),by=id=>CAT.find(c=>c.id===id),est=x=>x.c?range(x.c.lo,x.c.hi):'',n=a.reduce((s,x)=>s+x.qty,0),v=a.reduce((s,x)=>s+(x.c?0:x.qty*VAL[by(x.id).denom]),0),t=new Set(a.filter(x=>!x.c).map(x=>x.id)).size;
+ $('v-collection').innerHTML='<h1>My collection</h1><p class="mut" style="margin:4px 0 0">'+esc(me)+'</p>'+(a.length?'<div class="stats"><div><b>'+n+'</b>coins</div><div><b>'+t+' of '+CAT.length+'</b>types in the catalogue</div><div><b>$'+v.toFixed(2)+'</b>face value of US coins</div></div><h2>Progress</h2><div class="prog">'+Object.keys(VAL).map(d=>{const all=CAT.filter(c=>c.denom===d),have=all.filter(c=>a.some(x=>x.id===c.id)).length;return '<a href="#catalogue" data-denom="'+d+'">'+d+'</a><progress max="'+all.length+'" value="'+have+'" aria-label="'+d+'"></progress><span class="small">'+have+' of '+all.length+'</span>'}).join('')+'</div><h2 style="margin:28px 0 10px">Coins you own</h2><div class="scroll"><table><thead><tr><th>Coin</th><th>Year</th><th>Condition</th><th>Quantity</th><th>Estimated value</th><th></th></tr></thead><tbody>'
+ +a.map((x,i)=>({...x,i})).sort((p,q)=>(p.c?1:0)-(q.c?1:0)||CAT.indexOf(by(p.id))-CAT.indexOf(by(q.id))||(+p.year||0)-(+q.year||0)).map(x=>'<tr><td>'+(x.c?esc(x.c.name)+'<br><span class="mut small">'+esc(x.c.country||'')+'</span>':'<a href="#'+x.id+'">'+esc(by(x.id).name)+'</a>')+'</td><td>'+esc(x.year)+'</td><td>'+esc(x.grade)+'</td><td>'+x.qty+'</td><td>'+esc(est(x))+'</td><td><button class="link" data-del="'+x.i+'">Remove</button></td></tr>').join('')+'</tbody></table></div><p class="mut small">Face value is what the coins are worth as money. Old or silver coins can be worth more to collectors.</p>'
+ :'<p>Nothing here yet. Open a coin in the <a href="#catalogue">catalogue</a> and add the ones you own, or <a href="#identify">identify</a> one from a photo.</p>')}
 
 /* accounts */
 let authMode='in',after='collection';
@@ -191,17 +205,88 @@ function acctBar(){const el=$('acct');el.textContent='';if(me){const b=document.
 let prev='catalogue';
 function route(){
  let h=location.hash.slice(1)||'catalogue';const c=CAT.find(x=>x.id===h);
- let v=c?'coin':['catalogue','scan','collection','signin'].includes(h)?h:'catalogue';
- if(v==='collection'&&!me){after='collection';v='signin'}else if(v==='signin')after=CAT.some(x=>x.id===prev)?prev:'collection';
+ let v=c?'coin':['catalogue','identify','scan','collection','signin'].includes(h)?h:'catalogue';
+ if(v==='collection'&&!me){after='collection';v='signin'}else if(v==='signin')after=CAT.some(x=>x.id===prev)||prev==='identify'?prev:'collection';
  if(v!=='scan'&&stream){stream.getTracks().forEach(t=>t.stop());stream=null;video.hidden=true;canvas.hidden=false;$('snapBtn').disabled=true}
- ['catalogue','coin','collection','scan','signin'].forEach(x=>$('v-'+x).hidden=x!==v);
- if(v==='catalogue')list();if(v==='coin')coinPage(c);if(v==='collection')collPage();if(v==='signin')setMode(authMode);
+ ['catalogue','coin','collection','identify','scan','signin'].forEach(x=>$('v-'+x).hidden=x!==v);
+ if(v==='catalogue')list();if(v==='coin')coinPage(c);if(v==='collection')collPage();if(v==='identify')keyUI();if(v==='signin')setMode(authMode);
  document.querySelectorAll('nav a').forEach(a=>{const on=a.hash==='#'+(v==='coin'?'catalogue':h);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
  document.title=(c?c.name+' – ':'')+'Coin Sorter';
  if(h!==prev)scrollTo(0,0);prev=h;
 }
 {const s=store.get('cs_session');if(s&&Object.prototype.hasOwnProperty.call(accounts(),s))me=s}
 addEventListener('hashchange',route);
+/* ---- identify one coin with AI ---- */
+const SDK='https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.21.0/+esm';
+const RAR=['Very common','Common','Uncommon','Scarce','Rare','Very rare','Unknown'];
+const S={type:'string'},NUM={anyOf:[{type:'number'},{type:'null'}]};
+const FIELDS={is_coin:{type:'boolean'},name:S,country:S,denomination:S,year:S,mint:S,composition:S,diameter:S,weight:S,obverse:S,reverse:S,designer:S,mintage:S,rarity:{type:'string',enum:RAR},rarity_reason:S,condition:S,value_low_usd:NUM,value_high_usd:NUM,value_reason:S,history:S,confidence:{type:'string',enum:['High','Medium','Low']},check:S};
+const SCHEMA={type:'object',properties:FIELDS,required:Object.keys(FIELDS),additionalProperties:false};
+const ASK=`You are helping someone identify one coin from photos. The first photo is one side. If there is a second photo, it is the other side of the same coin.
+
+Work from what is visible: the lettering, date, mint mark, portrait, symbols, metal colour and wear. Coins can be from any country and any period.
+
+How to fill in the answer:
+- is_coin: false if the photos don't show a coin. Then leave the text fields empty, the values null, rarity "Unknown" and confidence "Low".
+- name: the usual collector name, such as "Lincoln cent, wheat reverse". country: the country or state that issued it.
+- year: the date on the coin, converted to the Western calendar if needed, with the original in brackets. If the date can't be read, write "Not readable" followed by the years this type was made. Never guess a date.
+- mint: the mint and mint mark, or say that none is visible.
+- mintage: how many were made for that date and mint. Write "Not sure" unless you are confident of it.
+- rarity and rarity_reason: for this date and mint mark, not just the type. One or two sentences.
+- condition: a rough grade from the visible wear, with a short reason.
+- value_low_usd and value_high_usd: what a collector would typically pay for a genuine coin in this condition, in US dollars. Use null if you can't give a fair range. value_reason: what the price depends on, such as silver content, date, mint mark or condition.
+- history: one or two interesting sentences about the coin.
+- check: what would make the identification or value more certain, such as a detail to photograph, weigh or measure, and any sign it could be a copy.
+- Use short, plain English. Leave a text field empty if you don't know.`;
+const inClaude=!!(window.claude&&window.claude.use);
+const photos=[null,null];let idCtl=null,found=null;
+const shrink=f=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onerror=()=>{URL.revokeObjectURL(u);no({code:'image'})};im.onload=()=>{const s=Math.min(1,1500/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no({code:'image'}),'image/jpeg',.9)};im.src=u});
+const b64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(b)});
+[0,1].forEach(i=>$('p'+i).addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('idErr').textContent='';
+ try{photos[i]=await shrink(f);const im=$('i'+i);if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(photos[i]);im.hidden=false;$('t'+i).hidden=true}catch(x){$('idErr').textContent='That picture couldn\'t be opened. Try a JPEG or PNG photo.'}
+ e.target.value='';$('idGo').disabled=!photos[0]&&!photos[1]}));
+function keyUI(){const k=store.get('cs_ai_key');$('keyBox').hidden=inClaude||!!k;$('keyOn').hidden=inClaude||!k}
+$('keyForm').onsubmit=e=>{e.preventDefault();const k=$('key').value.trim();if(!/^sk-ant-/.test(k)){$('keyErr').textContent='That doesn\'t look like a Claude API key. It should start with sk-ant-.';return}$('keyErr').textContent='';store.set('cs_ai_key',k);$('key').value='';keyUI()};
+$('keyOff').onclick=()=>{store.del('cs_ai_key');keyUI()};
+async function askAI(list,signal){
+ if(inClaude){const sample=await window.claude.use('sample');if(!sample)throw{code:'not_granted'};
+  return sample.json(ASK+'\n\nReply with only one JSON object with exactly these keys: '+Object.keys(FIELDS).join(', ')+'. is_coin is true or false. The two value fields are numbers or null. rarity is one of: '+RAR.join(', ')+'. confidence is High, Medium or Low. Everything else is a string.',{images:list,modelTier:'complex',signal})}
+ const key=store.get('cs_ai_key');if(!key)throw{code:'no_key'};
+ let A;try{A=(await import(SDK)).default}catch(e){throw{code:'offline'}}
+ const client=new A({apiKey:key,dangerouslyAllowBrowser:true}),content=[];
+ for(const b of list)content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:await b64(b)}});
+ content.push({type:'text',text:ASK});
+ try{const r=await client.beta.messages.create({model:'claude-opus-5-5',max_tokens:16000,betas:['server-side-fallback-2026-07-01'],fallbacks:'default',output_config:{effort:'high',format:{type:'json_schema',schema:SCHEMA}},messages:[{role:'user',content}]},{signal});
+  if(r.stop_reason==='refusal')throw{code:'refused'};if(r.stop_reason==='max_tokens')throw{code:'invalid_json'};
+  return JSON.parse(r.content.filter(b=>b.type==='text').map(b=>b.text).join(''))
+ }catch(e){if(e instanceof A.APIUserAbortError)throw{code:'cancelled'};if(e instanceof A.AuthenticationError)throw{code:'bad_key'};if(e instanceof A.PermissionDeniedError)throw{code:'bad_key'};if(e instanceof A.RateLimitError)throw{code:'rate_limited'};if(e instanceof A.APIConnectionError)throw{code:'offline'};if(e instanceof A.BadRequestError&&/credit/i.test(e.message))throw{code:'no_credit'};throw e}
+}
+const SAY={cancelled:'Stopped.',no_key:'Add your key first.',bad_key:'That key was not accepted. Remove it and add a working one.',no_credit:'Your Claude API account is out of credit. Add some, then try again.',rate_limited:'Too many requests, or your usage limit was reached. Try again later.',offline:'Couldn\'t reach the AI service. Check your connection, or try another network.',not_granted:'The coin identifier needs permission to use Claude. Reload the page to be asked again.',refused:'The AI wouldn\'t answer for this photo. Try a different one.',images_unavailable:'Photos can\'t be sent from this view. Open the page in a browser.',image_rejected:'That photo couldn\'t be used. Try another one.'};
+$('idGo').onclick=async()=>{
+ if(idCtl){idCtl.abort();return}
+ const list=photos.filter(Boolean);if(!list.length)return;
+ if(!inClaude&&!store.get('cs_ai_key')){$('idErr').textContent=SAY.no_key;$('key').focus();return}
+ idCtl=new AbortController();$('idGo').textContent='Stop';$('idErr').textContent='';$('idOut').innerHTML='<p>Looking at your coin. This can take up to a minute or two.</p>';
+ try{found=clean(await askAI(list,idCtl.signal));showCoin()}
+ catch(e){$('idOut').textContent='';$('idErr').textContent=SAY[e&&e.code]||'Something went wrong. Try again, with a sharp photo that fills the frame.'}
+ finally{idCtl=null;$('idGo').textContent='Identify this coin'}
+};
+function clean(r){if(!r||typeof r!=='object')throw{code:'invalid_json'};const o={};for(const k in FIELDS){const v=r[k];o[k]=k==='is_coin'?v!==false:/^value_.*usd$/.test(k)?(typeof v==='number'&&isFinite(v)&&v>=0?v:null):v==null?'':String(v).slice(0,700)}
+ if(!RAR.includes(o.rarity))o.rarity='Unknown';if(!['High','Medium','Low'].includes(o.confidence))o.confidence='Low';if(o.value_low_usd!=null&&o.value_high_usd!=null&&o.value_low_usd>o.value_high_usd)[o.value_low_usd,o.value_high_usd]=[o.value_high_usd,o.value_low_usd];return o}
+const usd=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:n<100&&n%1?2:0,maximumFractionDigits:n<100?2:0});
+const range=(a,b)=>a==null&&b==null?'No fair estimate':a==null||b==null||a===b?'About '+usd(a==null?b:a):usd(a)+' to '+usd(b);
+function showCoin(){const c=found,row=(k,v)=>v?'<tr><th scope="row">'+k+'</th><td>'+esc(v)+'</td></tr>':'';
+ if(!c.is_coin){$('idOut').innerHTML='<h2>No coin found</h2><p>Try again with one coin filling most of the photo, in good light.</p>';return}
+ const q=encodeURIComponent([c.country,c.name,/^\d{3,4}/.test(c.year)?c.year.slice(0,4):''].filter(Boolean).join(' '));
+ $('idOut').innerHTML='<h2 class="big">'+esc(c.name||'Unknown coin')+'</h2><p class="mut" style="margin:4px 0 0">'+esc([c.country,c.year].filter(Boolean).join(', '))+'</p>'
+ +'<div class="stats"><div><b>'+esc(range(c.value_low_usd,c.value_high_usd))+'</b>estimated value</div><div><b>'+esc(c.rarity)+'</b>rarity</div><div><b>'+c.confidence+'</b>confidence</div></div>'
+ +(c.confidence!=='High'?'<p class="note">The AI isn\'t certain about this one. Check it against the coin before relying on it.</p>':'')
+ +'<table class="spec">'+row('Country',c.country)+row('Date',c.year)+row('Value on the coin',c.denomination)+row('Mint',c.mint)+row('How rare',c.rarity_reason)+row('Number made',c.mintage)+row('Condition',c.condition)+row('What sets the price',c.value_reason)+row('Metal',c.composition)+row('Diameter',c.diameter)+row('Weight',c.weight)+row('Front (obverse)',c.obverse)+row('Back (reverse)',c.reverse)+row('Designer',c.designer)+row('History',c.history)+row('To be more certain',c.check)+'</table>'
+ +'<div class="row"><button class="primary" id="idSave">Save to my collection</button><a class="btn" target="_blank" rel="noopener" href="https://www.ebay.com/sch/i.html?_nkw='+q+'&LH_Sold=1&LH_Complete=1">See recent sale prices</a><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q='+q+'+numista">Find on Numista</a></div>'
+ +'<p class="mut small">This is an AI estimate from photos, not an appraisal. It can be wrong, and it can\'t confirm a coin is genuine. Ask a coin dealer before you buy or sell anything valuable.</p>';
+ $('idSave').onclick=()=>{if(!me){location.hash='signin';return}
+  const a=coll();a.push({id:'ai-'+Date.now(),year:(c.year.match(/\d{3,4}/)&&!/^not/i.test(c.year))?c.year.match(/\d{3,4}/)[0]:'Unknown',grade:c.condition.split(/[,.;(]/)[0].slice(0,40)||'Not graded',qty:1,c:{name:c.name||'Unknown coin',country:c.country,lo:c.value_low_usd,hi:c.value_high_usd}});save(a);$('idSave').textContent='Saved';$('idSave').disabled=true};
+}
 COINS.forEach((c,i)=>$('ref').add(new Option(c.name,i)));
 $('ref').add(new Option('Quarter (default)','auto'),0); $('ref').value='auto';
 
@@ -340,5 +425,6 @@ canvas.addEventListener('click',e=>{
 });
 render();
 
+if(inClaude)$('camBtn').hidden=$('snapBtn').hidden=true;
 acctBar();route();
 </script></body></html>
