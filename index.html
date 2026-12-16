@@ -23,8 +23,9 @@ nav a[aria-current]{color:#fff;border-color:#e3b65b}
 main.wrap{padding-top:28px;padding-bottom:56px;min-height:70vh}.mut{color:var(--mut)}.small{font-size:14px}
 .cat{display:grid;grid-template-columns:220px minmax(0,1fr);gap:36px;margin-top:20px}
 .filters{display:grid;gap:14px;align-content:start}.filters label,.form label{display:grid;gap:4px;font-size:14px}.filters .link{justify-self:start}.filters select{width:100%;justify-content:start}
-.coinrow{display:grid;grid-template-columns:92px minmax(0,1fr);gap:18px;align-items:center;padding:14px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+.coinrow{display:grid;grid-template-columns:192px minmax(0,1fr);gap:18px;align-items:center;padding:14px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit}
 .coinrow:hover{background:var(--soft)}.coinrow b{color:#1f5f80;font-size:17px}.pic{display:grid;place-items:center}
+.two{display:flex;gap:8px;justify-content:flex-end}.two img,.two svg{width:92px;height:92px;border-radius:50%;object-fit:cover}.sidebox{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}.sidebox img{width:200px;height:200px;border-radius:50%;object-fit:cover}.sidebox h3{margin:0 0 6px;font-size:17px}.tags{gap:0 16px;margin:0}.tags .link{padding:2px 0;line-height:1.5}.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:24px 18px;margin:12px 0}.wgrid figure{margin:0;overflow-wrap:anywhere}.wgrid a{display:block;text-decoration:none;font-size:14px;line-height:1.35}.wgrid b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#1f5f80;font-weight:700}.wgrid img{width:100%;aspect-ratio:1;object-fit:contain;background:var(--soft);border-radius:4px;margin-bottom:6px}
 .own{color:#2c6a3f;font-weight:700}
 .detail{display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px;margin-top:18px}
 table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 12px 9px 0;border-top:1px solid var(--line);vertical-align:top}.spec th{width:34%;font-weight:400;color:var(--mut)}
@@ -42,10 +43,10 @@ details label{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px
 .panel{background:var(--soft);border-radius:4px;padding:18px 20px;margin:20px 0}.panel p{margin:8px 0}h2.big{font-size:26px}.note{background:#fbf3df;padding:10px 14px;border-radius:4px}#idOut a.btn{text-decoration:none}
 .authbox{max-width:360px;margin:auto}.authbox form{display:grid;gap:12px;margin:16px 0 8px}.authbox label{display:grid;gap:4px;font-size:14px}
 .prog{display:grid;grid-template-columns:110px minmax(80px,320px) auto;gap:6px 14px;align-items:center;margin-top:10px}progress{width:100%;height:10px;accent-color:var(--acc)}
-@media(max-width:760px){.cat,.detail,.scan,.ident{grid-template-columns:minmax(0,1fr);gap:22px}.filters{grid-template-columns:1fr 1fr}.filters .wide{grid-column:1/-1}nav{order:3;flex-basis:100%;gap:20px}.brand{flex:1}h1{font-size:24px}}
+@media(max-width:760px){.coinrow{grid-template-columns:128px minmax(0,1fr);gap:12px}.two img,.two svg{width:60px;height:60px}.sidebox{grid-template-columns:120px minmax(0,1fr);gap:16px}.sidebox img{width:120px;height:120px}nav{overflow-x:auto}.cat,.detail,.scan,.ident{grid-template-columns:minmax(0,1fr);gap:22px}.filters{grid-template-columns:1fr 1fr}.filters .wide{grid-column:1/-1}nav{order:3;flex-basis:100%;gap:20px}.brand{flex:1}h1{font-size:24px}}
 </style></head><body>
 <header><div class="wrap"><a class="brand" href="#catalogue">Coin Sorter</a>
-<nav aria-label="Main"><a href="#catalogue">Catalogue</a><a href="#identify">Identify</a><a href="#scan">Count coins</a><a href="#collection">My page</a></nav><div id="acct"></div></div></header>
+<nav aria-label="Main"><a href="#catalogue">Catalogue</a><a href="#world">World coins</a><a href="#identify">Identify</a><a href="#scan">Count coins</a><a href="#collection">My page</a></nav><div id="acct"></div></div></header>
 <main class="wrap">
 <section id="v-catalogue" hidden><h1>United States coins</h1>
  <div class="cat"><div class="filters">
@@ -54,18 +55,19 @@ details label{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px
   <label>Metal<select id="fm"><option value="">All</option><option>Silver</option><option>Copper-nickel</option><option>Bronze or zinc</option><option>Brass</option></select></label>
   <button class="link" id="clear" type="button">Clear filters</button></div>
  <div><p class="mut small" id="n" aria-live="polite" style="margin:0 0 10px"></p><div id="list"></div></div></div></section>
+<section id="v-world" hidden><h1>World coins</h1><p>Search photos of coins from every country and period, from Wikimedia Commons.</p>
+ <form id="wform" class="row"><input id="wq" type="search" aria-label="Search world coins" placeholder="Country, ruler or coin name" style="flex:1 1 240px;max-width:460px;width:auto!important"><button class="primary">Search</button></form>
+ <div class="row tags"><button type="button" class="link" data-w="South Korea">South Korea</button><button type="button" class="link" data-w="Japan">Japan</button><button type="button" class="link" data-w="China">China</button><button type="button" class="link" data-w="India">India</button><button type="button" class="link" data-w="Roman denarius">Roman denarius</button><button type="button" class="link" data-w="Ancient Greece">Ancient Greece</button><button type="button" class="link" data-w="United Kingdom">United Kingdom</button><button type="button" class="link" data-w="France">France</button><button type="button" class="link" data-w="Germany">Germany</button><button type="button" class="link" data-w="Mexico">Mexico</button><button type="button" class="link" data-w="Canada">Canada</button><button type="button" class="link" data-w="Egypt">Egypt</button><button type="button" class="link" data-w="Ottoman">Ottoman</button><button type="button" class="link" data-w="Spain">Spain</button><button type="button" class="link" data-w="Brazil">Brazil</button></div>
+ <p class="mut small" id="wn" style="margin:6px 0"></p><div class="wgrid" id="wgrid"></div><p id="wmsg" aria-live="polite"></p><button id="wmore" type="button" hidden>Show more</button></section>
 <section id="v-coin" hidden></section>
 <section id="v-collection" hidden></section>
 <section id="v-identify" hidden><h1>Identify a coin</h1>
  <p>Photograph one coin from any country. You'll get the country, date, rarity, estimated value and more. Both sides give the best answer.</p>
- <div id="keyBox" class="panel" hidden><h2>One-time setup: add a free Gemini key</h2><ol style="margin:8px 0;padding-left:22px"><li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> and sign in with Google.</li><li>Click <b>Create API key</b> and copy it.</li><li>Paste it here.</li></ol>
- <form id="keyForm" class="form" novalidate><label>Gemini key<input id="key" type="password" autocomplete="off" style="width:min(340px,75vw)!important"></label><button class="primary">Save key</button></form><p class="err small" id="keyErr" role="alert"></p><p class="mut small" style="margin:0">It's saved in this browser only and sent only to Google. Don't add it on a shared computer.</p></div>
  <div class="ident"><div><div class="sides">
   <label class="side"><span id="t0">Add the front</span><img id="i0" alt="Front of your coin" hidden><input class="sr" id="p0" type="file" accept="image/*"></label>
   <label class="side"><span id="t1">Add the back</span><img id="i1" alt="Back of your coin" hidden><input class="sr" id="p1" type="file" accept="image/*"></label></div>
   <div class="row"><button class="primary" id="idGo" type="button" disabled>Identify this coin</button></div><p class="err" id="idErr" role="alert" style="margin:0"></p>
-  <p class="mut small">Fill the frame with the coin, in bright light without glare. Your photos are sent to <span id="who"></span> to be identified. <span id="train">On Google's free plan, Google may use them to improve its products, so photograph only the coin.</span></p>
-  <p class="mut small" id="keyOn" hidden>Your Gemini key is saved in this browser. <button class="link" id="keyOff" type="button">Remove key</button></p></div>
+  <p class="mut small">Fill the frame with the coin, in bright light without glare. Your photos are sent to an AI service to be identified, and this site doesn't keep them. An answer can take up to two minutes.</p></div>
  <div id="idOut" aria-live="polite"></div></div></section>
 <section id="v-scan" hidden><h1>Count US coins</h1>
  <p>Lay your US coins on a plain sheet of paper with a little space between them, then take a photo from straight above.</p>
@@ -79,7 +81,8 @@ details label{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px
  <form id="authForm" novalidate><label>Email<input id="email" type="email" autocomplete="email" autocapitalize="off"></label><label>Password<input id="pw" type="password"></label><label id="pw2wrap" hidden>Confirm password<input id="pw2" type="password" autocomplete="new-password"></label><button class="primary" id="authGo" type="submit">Sign in</button><p id="authErr" class="err small" role="alert" style="margin:0"></p></form>
  <button class="link" id="authSwap" type="button"></button><p class="mut small">Your account and collection are saved in this browser only. Please don't reuse a password from another site.</p></section>
 </main>
-<script>const COINS=[
+<script>const PH={"indian-cent":[["https://commons.wikimedia.org/wiki/File:1909_Indian_Cent_NGC_MS65RD_Obverse.png"],["https://commons.wikimedia.org/wiki/File:1909_Indian_Cent_NGC_MS65RD_Reverse.png"]],"wheat-cent":[["https://commons.wikimedia.org/wiki/File:1909-S_VDB_Lincoln_cent_obverse.jpg"],["https://commons.wikimedia.org/wiki/File:Lincoln_Cent_Wheat_Reverse.png"]],"memorial-cent":[["https://commons.wikimedia.org/wiki/File:2005_Penny_Obv_Unc_D.png"],["https://commons.wikimedia.org/wiki/File:2005_Penny_Rev_Unc_D.png"]],"bicentennial-cent":[null,["https://commons.wikimedia.org/wiki/File:2009-lincoln-cent-penny-birth-childhood-kentucky-uncirculated-reverse-768x768.jpg"]],"shield-cent":[["https://commons.wikimedia.org/wiki/File:2010_cent_obverse.jpg"],null],"liberty-nickel":[["https://commons.wikimedia.org/wiki/File:Liberty_Head_Nickel_1883_NoCents_Obverse.png"],["https://commons.wikimedia.org/wiki/File:Liberty_Head_Nickel_1883_NoCents_Reverse.png"]],"buffalo-nickel":[["https://commons.wikimedia.org/wiki/File:Buffalo_nickel_obverse.png"],["https://commons.wikimedia.org/wiki/File:Buffalo_nickel_reverse.png"]],"jefferson-nickel":[["https://commons.wikimedia.org/wiki/File:Jefferson-Nickel-Unc-Obv.jpg"],["https://commons.wikimedia.org/wiki/File:US_Nickel_Reverse.jpg"]],"westward-nickel":[null,["https://commons.wikimedia.org/wiki/File:2004_Nickel_LP_Reverse.jpg"]],"jefferson-forward":[null,["https://commons.wikimedia.org/wiki/File:2006_Nickel_Proof_Rev.png"]],"barber-dime":[["https://commons.wikimedia.org/wiki/File:1914_Barber_Dime_NGC_MS64plus_Obverse.png"],["https://commons.wikimedia.org/wiki/File:1914_Barber_Dime_NGC_MS64plus_Reverse.png"]],"mercury-dime":[["https://commons.wikimedia.org/wiki/File:1943D_Mercury_Dime_obverse.jpg"],["https://commons.wikimedia.org/wiki/File:1943D_Mercury_Dime_reverse.jpg"]],"roosevelt-silver":[["https://commons.wikimedia.org/wiki/File:Usa-1-dime-1946.jpg"],["https://commons.wikimedia.org/wiki/File:Usa-1-dime-1946_(1).jpg"]],"roosevelt-clad":[["https://commons.wikimedia.org/wiki/File:1996-S_dime_obverse.jpg"],["https://commons.wikimedia.org/wiki/File:1996-S_dime_reverse.jpg"]],"barber-quarter":[["https://commons.wikimedia.org/wiki/File:1914_Barber_Quarter_NGC_AU58_Obverse.png"],["https://commons.wikimedia.org/wiki/File:1914_Barber_Quarter_NGC_AU58_Reverse.png"]],"standing-quarter":[["https://commons.wikimedia.org/wiki/File:Standing_Liberty_Quarter_Type2_1924D_Obverse.png"],["https://commons.wikimedia.org/wiki/File:Standing_Liberty_Quarter_Type2_1924D_Reverse.png"]],"washington-silver":[["https://commons.wikimedia.org/wiki/File:Washington_Quarter_Silver_1944S_Obverse.png"],["https://commons.wikimedia.org/wiki/File:Washington_Quarter_Silver_1944S_Reverse.png"]],"washington-clad":[["https://commons.wikimedia.org/wiki/File:1994-P_Washington_quarter_obverse.jpg"],null],"state-quarters":[["https://commons.wikimedia.org/wiki/File:50_State_and_Territories_quarter_obverse_(Philadelphia).jpg"],["https://commons.wikimedia.org/wiki/File:Delaware_quarter,_reverse_side,_1999.jpg"]],"territory-quarters":[["https://commons.wikimedia.org/wiki/File:50_State_and_Territories_quarter_obverse_(Denver).jpg"],["https://commons.wikimedia.org/wiki/File:2009_PR_Proof.png"]],"parks-quarters":[["https://commons.wikimedia.org/wiki/File:America_the_Beautiful_quarter,_obverse.jpg"],["https://commons.wikimedia.org/wiki/File:2016-america-the-beautiful-quarters-coin-shawnee-illinois-proof-reverse.jpg"]],"delaware-quarter":[["https://commons.wikimedia.org/wiki/File:2021-P_US_Quarter_Obverse.jpg"],["https://commons.wikimedia.org/wiki/File:United_States_Quarter_Reverse_2021.jpg"]],"women-quarters":[["https://commons.wikimedia.org/wiki/File:2022_Washington_quarter_obverse.jpeg"],["https://commons.wikimedia.org/wiki/File:2023_Jovita_Idar_Womens_Quarter.jpg"]],"barber-half":[["https://commons.wikimedia.org/wiki/File:1904_Barber_Half_PCGS_CAC_AU50_Obverse.png"],["https://commons.wikimedia.org/wiki/File:1904_Barber_Half_PCGS_CAC_AU50_Reverse.png"]],"walking-half":[["https://commons.wikimedia.org/wiki/File:Walking_Liberty_Half_Dollar_1945D_Obverse.png"],["https://commons.wikimedia.org/wiki/File:Walking_Liberty_Half_Dollar_1945D_Reverse.png"]],"franklin-half":[["https://commons.wikimedia.org/wiki/File:Franklin_Half_1963_D_Obverse.png"],["https://commons.wikimedia.org/wiki/File:Franklin_Half_1963_D_Reverse.png"]],"kennedy-silver":[["https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis,_1-2_dollar,_1964_-_btv1b11336627z_(1_of_2).jpg"],["https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis,_1-2_dollar,_1964_-_btv1b11336627z_(2_of_2).jpg"]],"kennedy-clad":[["https://commons.wikimedia.org/wiki/File:US_50_Cent_Obv.png"],["https://commons.wikimedia.org/wiki/File:US_50_Cent_Rev.png"]],"morgan-dollar":[["https://commons.wikimedia.org/wiki/File:1879S_Morgan_Dollar_NGC_MS67plus_Obverse.png"],["https://commons.wikimedia.org/wiki/File:1879S_Morgan_Dollar_NGC_MS67plus_Reverse.png"]],"peace-dollar":[["https://commons.wikimedia.org/wiki/File:USA-1928-Coin-1.jpg"],["https://commons.wikimedia.org/wiki/File:USA-1928-Coin-1.jpg"]],"eisenhower-dollar":[["https://commons.wikimedia.org/wiki/File:1974S_Eisenhower_Obverse.jpg"],["https://commons.wikimedia.org/wiki/File:1974S_Eisenhower_Reverse.jpg"]],"anthony-dollar":[["https://commons.wikimedia.org/wiki/File:1999_SBA_Obv_P.png"],["https://commons.wikimedia.org/wiki/File:1999_SBA_Rev_P.png"]],"sacagawea-dollar":[null,["https://commons.wikimedia.org/wiki/File:2003_Sacagawea_Rev.png"]],"native-dollar":[null,["https://commons.wikimedia.org/wiki/File:2024_Native_American_Dollar_Reverse.jpg"]],"presidential-dollar":[["https://commons.wikimedia.org/wiki/File:George_Washington_Presidential_$1_Coin_obverse.png"],["https://commons.wikimedia.org/wiki/File:Presidential_$1_Reverse.png"]]};
+const COINS=[
   {name:'Dime',mm:17.91,val:.10,col:'#b8c0cc'},
   {name:'Penny',mm:19.05,val:.01,col:'#c9794a'},
   {name:'Nickel',mm:21.21,val:.05,col:'#9fb0a8'},
@@ -147,6 +150,8 @@ const TONE={Silver:['#dfe3e6','#7d878d'],'Copper-nickel':['#cdd2d3','#737c80'],'
 function pic(c,s){const r=c.mm*s/2,d=c.mm*s+4,m=d/2,[a,b]=TONE[c.metal];
  return '<svg width="'+d+'" height="'+d+'" viewBox="0 0 '+d+' '+d+'" aria-hidden="true"><circle cx="'+m+'" cy="'+m+'" r="'+r+'" fill="'+a+'" stroke="'+b+'" stroke-width="2"'+(c.edge==='Reeded'?' stroke-dasharray="1.6 1"':'')+'/><circle cx="'+m+'" cy="'+m+'" r="'+r*.86+'" fill="none" stroke="'+b+'" opacity=".55"/><text x="'+m+'" y="'+m+'" dy=".35em" text-anchor="middle" font-size="'+r*.62+'" font-weight="700" fill="'+b+'">'+FACE[c.denom]+'</text></svg>'}
 
+const shots=c=>(PH[c.id]||[]).map((p,i)=>p?{src:'photos/'+c.id+'-'+i+'.jpg',page:p[0],i}:null);
+const thumbs=c=>'<span class="two">'+shots(c).filter(Boolean).map(p=>'<img loading="lazy" src="'+p.src+'" alt="">').join('')+'</span>';
 /* collection (per account, this browser only) */
 let me=null;const key=()=>'cs_coll_'+me;
 const coll=()=>{if(!me)return[];try{const a=JSON.parse(store.get(key())||'[]');return Array.isArray(a)?a.filter(x=>CAT.some(c=>c.id===x.id)||(x.c&&x.c.name)):[]}catch(e){return[]}};
@@ -158,8 +163,8 @@ Object.keys(VAL).forEach(d=>$('fd').add(new Option(d,d)));
 function list(){
  const q=$('q').value.trim().toLowerCase(),d=$('fd').value,m=$('fm').value,y=/^\d{4}$/.test(q)?+q:0;
  const r=CAT.filter(c=>(!d||c.denom===d)&&(!m||c.metal===m)&&(!q||(y?c.y1<=y&&y<=(c.y2||THISYEAR):q.split(/\s+/).every(w=>(c.name+' '+c.denom+' '+c.by+' '+c.obv+' '+c.rev+(c.denom==='Penny'?' penny':'')).toLowerCase().includes(w)))));
- $('n').textContent=r.length+(r.length===1?' coin':' coins')+'. Drawings show size and metal, not the real design.';
- $('list').innerHTML=r.map(c=>{const o=owned(c.id);return '<a class="coinrow" href="#'+c.id+'"><span class="pic">'+pic(c,2.2)+'</span><span><b>'+esc(c.name)+'</b><br>'+yrs(c)+' · '+esc(c.comp)+'<br><span class="mut small">'+c.g+' g · '+c.mm+' mm'+(o?' · <span class="own">You have '+o+'</span>':'')+'</span></span></a>'}).join('')||'<p>No coins match. Try a different search, or clear the filters.</p>';
+ $('n').textContent=r.length+(r.length===1?' coin':' coins');
+ $('list').innerHTML=r.map(c=>{const o=owned(c.id);return '<a class="coinrow" href="#'+c.id+'">'+thumbs(c)+'<span><b>'+esc(c.name)+'</b><br>'+yrs(c)+' · '+esc(c.comp)+'<br><span class="mut small">'+c.g+' g · '+c.mm+' mm'+(o?' · <span class="own">You have '+o+'</span>':'')+'</span></span></a>'}).join('')||'<p>No coins match. Try a different search, or clear the filters.</p>';
 }
 ['q','fd','fm'].forEach(i=>$(i).addEventListener('input',list));
 $('clear').onclick=()=>{$('q').value=$('fd').value=$('fm').value='';list()};
@@ -169,8 +174,10 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-denom]');i
 function coinPage(c){
  const row=(k,v)=>v?'<tr><th scope="row">'+k+'</th><td>'+esc(v)+'</td></tr>':'';
  const mine=coll().map((x,i)=>({...x,i})).filter(x=>x.id===c.id),last=c.y2||THISYEAR;
- $('v-coin').innerHTML='<a href="#catalogue">Back to catalogue</a><div class="detail"><div class="pic" style="align-content:start">'+pic(c,5.8)+'<p class="mut small" style="text-align:center">Drawing to scale with the other coins, not the real design</p></div><div><h1>'+esc(c.name)+'</h1><p class="mut" style="margin:4px 0 16px">United States, '+yrs(c)+'</p><table class="spec">'
- +row('Value',c.denom==='Penny'?'1 cent':c.denom==='Dollar'?'1 dollar':c.denom==='Half dollar'?'Half dollar (50 cents)':Math.round(VAL[c.denom]*100)+' cents')+row('Composition',c.comp)+row('Weight',c.g+' g')+row('Diameter',c.mm+' mm')+row('Edge',c.edge)+row('Front (obverse)',c.obv)+row('Back (reverse)',c.rev)+row('Designer',c.by)+row('Good to know',c.note)+'</table>'
+ $('v-coin').innerHTML='<a href="#catalogue">Back to catalogue</a><h1 style="margin-top:14px">'+esc(c.name)+'</h1><p class="mut" style="margin:4px 0 16px">United States, '+yrs(c)+'</p><div class="coinpage"><h2>Features</h2><table class="spec">'
+ +row('Issuer','United States')+row('Type','Circulation coin')+row('Years',yrs(c))
+ +row('Value',c.denom==='Penny'?'1 cent':c.denom==='Dollar'?'1 dollar':c.denom==='Half dollar'?'Half dollar (50 cents)':Math.round(VAL[c.denom]*100)+' cents')+row('Composition',c.comp)+row('Currency','US dollar')+row('Weight',c.g+' g')+row('Diameter',c.mm+' mm')+row('Shape','Round')+row('Edge',c.edge)+row('Designer',c.by)+'</table>'
+ +'<section><h2>Design</h2>'+[['Obverse (front)',c.obv],['Reverse (back)',c.rev]].map(([h,t],i)=>{const p=shots(c)[i];return '<div class="sidebox">'+(p?'<img src="'+p.src+'" alt="'+esc(c.name+', '+h.toLowerCase())+'">':'<span class="mut small">No free photo of this side yet</span>')+'<div><h3>'+h+'</h3>'+esc(t)+(p?'<br><a class="small" target="_blank" rel="noopener" href="'+esc(p.page)+'">Photo source, public domain</a>':'')+'</div></div>'}).join('')+'</section>'+(c.note?'<section><h2>Comments</h2><p style="margin:0">'+esc(c.note)+'</p></section>':'')
  +'<section><h2>In your collection</h2>'+(me?(mine.length?mine.map(x=>'<div>'+x.qty+' × '+x.year+', '+esc(x.grade)+' <button class="link" data-del="'+x.i+'">Remove</button></div>').join(''):'<p class="mut" style="margin:0">You haven\'t added this coin yet.</p>')
  +'<form class="form" id="add" novalidate><label>Year<input id="ay" inputmode="numeric" value="'+(c.y1===last?last:'')+'" placeholder="'+c.y1+'–'+last+'"></label><label>Condition<select id="ag"><option>Not graded</option><option>Good</option><option>Very good</option><option>Fine</option><option>Very fine</option><option>Extremely fine</option><option>About uncirculated</option><option>Uncirculated</option></select></label><label>How many<input id="aq" inputmode="numeric" value="1"></label><button class="primary">Add to collection</button></form><p class="err small" id="ae" role="alert"></p>'
  :'<p style="margin:0"><a href="#signin">Sign in</a> to keep track of the ones you own.</p>')+'</section></div></div>';
@@ -205,11 +212,11 @@ function acctBar(){const el=$('acct');el.textContent='';if(me){const b=document.
 let prev='catalogue';
 function route(){
  let h=location.hash.slice(1)||'catalogue';const c=CAT.find(x=>x.id===h);
- let v=c?'coin':['catalogue','identify','scan','collection','signin'].includes(h)?h:'catalogue';
+ let v=c?'coin':['catalogue','world','identify','scan','collection','signin'].includes(h)?h:'catalogue';
  if(v==='collection'&&!me){after='collection';v='signin'}else if(v==='signin')after=CAT.some(x=>x.id===prev)||prev==='identify'?prev:'collection';
  if(v!=='scan'&&stream){stream.getTracks().forEach(t=>t.stop());stream=null;video.hidden=true;canvas.hidden=false;$('snapBtn').disabled=true}
- ['catalogue','coin','collection','identify','scan','signin'].forEach(x=>$('v-'+x).hidden=x!==v);
- if(v==='catalogue')list();if(v==='coin')coinPage(c);if(v==='collection')collPage();if(v==='identify')keyUI();if(v==='signin')setMode(authMode);
+ ['catalogue','world','coin','collection','identify','scan','signin'].forEach(x=>$('v-'+x).hidden=x!==v);
+ if(v==='catalogue')list();if(v==='coin')coinPage(c);if(v==='collection')collPage();if(v==='world'&&!$('wgrid').children.length)world();if(v==='signin')setMode(authMode);
  document.querySelectorAll('nav a').forEach(a=>{const on=a.hash==='#'+(v==='coin'?'catalogue':h);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
  document.title=(c?c.name+' – ':'')+'Coin Sorter';
  if(h!==prev)scrollTo(0,0);prev=h;
@@ -217,7 +224,7 @@ function route(){
 {const s=store.get('cs_session');if(s&&Object.prototype.hasOwnProperty.call(accounts(),s))me=s}
 addEventListener('hashchange',route);
 /* ---- identify one coin with AI ---- */
-const GEM='https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent';
+const SERVER='https://coin-identifier.sunhyungpak.workers.dev';
 const RAR=['Very common','Common','Uncommon','Scarce','Rare','Very rare','Unknown'];
 const S={type:'string'},NUM={anyOf:[{type:'number'},{type:'null'}]};
 const FIELDS={is_coin:{type:'boolean'},name:S,country:S,denomination:S,year:S,mint:S,composition:S,diameter:S,weight:S,obverse:S,reverse:S,designer:S,mintage:S,rarity:{type:'string',enum:RAR},rarity_reason:S,condition:S,value_low_usd:NUM,value_high_usd:NUM,value_reason:S,history:S,confidence:{type:'string',enum:['High','Medium','Low']},check:S};
@@ -229,7 +236,8 @@ How to fill in the answer:
 - is_coin: false if the photos don't show a coin. Then leave the text fields empty, the values null, rarity "Unknown" and confidence "Low".
 - name: the usual collector name, such as "Lincoln cent, wheat reverse". country: the country or state that issued it.
 - year: the date on the coin, converted to the Western calendar if needed, with the original in brackets. If the date can't be read, write "Not readable" followed by the years this type was made. Never guess a date.
-- mint: the mint and mint mark, or say that none is visible.
+- mint: the mint and mint mark, or say that none is visible. Look closely, because mint marks are tiny. On US coins: cents, under the date; Buffalo nickels, under FIVE CENTS; Mercury dimes, on the back to the left of the base of the fasces; Barber and Morgan coins, on the back below the wreath or eagle; Washington quarters before 1965, on the back below the eagle; Walking Liberty halves, on the front below the motto in 1916-1917 and later on the back at lower left; Peace dollars, on the back near the tip of the wing; US coins from 1968, on the front near the date. Small letters elsewhere are usually the designer's initials (AW joined on Mercury dimes), so don't call them errors or signs of a fake.
+- If another mint's version of the same date is worth far more and the mint mark isn't clearly readable, say so first in value_reason and check, name that version and its usual price, and don't give confidence above "Medium".
 - mintage: how many were made for that date and mint. Write "Not sure" unless you are confident of it.
 - rarity and rarity_reason: for this date and mint mark, not just the type. One or two sentences.
 - condition: a rough grade from the visible wear, with a short reason.
@@ -240,38 +248,33 @@ How to fill in the answer:
 const asJson=()=>'\n\nReply with only one JSON object with exactly these keys: '+Object.keys(FIELDS).join(', ')+'. is_coin is true or false. The two value fields are numbers or null. rarity is one of: '+RAR.join(', ')+'. confidence is High, Medium or Low. Everything else is a string.';
 const inClaude=!!(window.claude&&window.claude.use);
 const photos=[null,null];let idCtl=null,found=null;
-const shrink=f=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onerror=()=>{URL.revokeObjectURL(u);no({code:'image'})};im.onload=()=>{const s=Math.min(1,1500/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no({code:'image'}),'image/jpeg',.9)};im.src=u});
+const shrink=f=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onerror=()=>{URL.revokeObjectURL(u);no({code:'image'})};im.onload=()=>{const s=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no({code:'image'}),'image/jpeg',.88)};im.src=u});
 const b64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(b)});
 [0,1].forEach(i=>$('p'+i).addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('idErr').textContent='';
  try{photos[i]=await shrink(f);const im=$('i'+i);if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(photos[i]);im.hidden=false;$('t'+i).hidden=true}catch(x){$('idErr').textContent='That picture couldn\'t be opened. Try a JPEG or PNG photo.'}
  e.target.value='';$('idGo').disabled=!photos[0]&&!photos[1]}));
-$('who').textContent=inClaude?'Claude':'Google Gemini';$('train').hidden=inClaude;store.del('cs_ai_key');
-function keyUI(){const k=store.get('cs_gemini_key');$('keyBox').hidden=inClaude||!!k;$('keyOn').hidden=inClaude||!k}
-$('keyForm').onsubmit=e=>{e.preventDefault();const k=$('key').value.trim();if(/^sk-/.test(k)||!/^[\w.-]{20,}$/.test(k)){$('keyErr').textContent='That doesn\'t look like a Gemini key. Copy the whole key from Google AI Studio.';return}$('keyErr').textContent='';store.set('cs_gemini_key',k);$('key').value='';keyUI()};
-$('keyOff').onclick=()=>{store.del('cs_gemini_key');keyUI()};
+['cs_ai_key','cs_gemini_key'].forEach(k=>store.del(k));
 async function askAI(list,signal){
  if(inClaude){const sample=await window.claude.use('sample');if(!sample)throw{code:'not_granted'};return sample.json(ASK+asJson(),{images:list,modelTier:'complex',signal})}
- const key=store.get('cs_gemini_key');if(!key)throw{code:'no_key'};
- const parts=[];for(const b of list)parts.push({inlineData:{mimeType:'image/jpeg',data:await b64(b)}});parts.push({text:ASK+asJson()});
- let r,d;try{r=await fetch(GEM,{method:'POST',signal,headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{responseMimeType:'application/json'}})});d=await r.json()}
+ const images=[];for(const x of list)images.push('data:image/jpeg;base64,'+await b64(x));
+ let r,d;try{r=await fetch(SERVER,{method:'POST',signal,headers:{'content-type':'application/json'},body:JSON.stringify({images})});d=await r.json()}
  catch(e){throw{code:e.name==='AbortError'?'cancelled':'offline'}}
- if(!r.ok){const m=JSON.stringify(d.error||{});throw{code:r.status===401||r.status===403||/API_KEY|API key/i.test(m)?'bad_key':r.status===429?'rate_limited':r.status>=500?'busy':'other'}}
- const c=d.candidates&&d.candidates[0];if(!c||!c.content||!c.content.parts)throw{code:'refused'};
- const t=c.content.parts.filter(p=>p.text&&!p.thought).map(p=>p.text).join('');
- try{const v=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));return v}catch(e){throw{code:'invalid_json'}}
-}
-const SAY={cancelled:'Stopped.',no_key:'Add your key first.',bad_key:'That key was not accepted. Remove it and add a working one.',busy:'The AI service is busy. Try again in a minute.',rate_limited:'You\'ve reached the limit for now. Wait a minute, or try again tomorrow if it keeps happening.',offline:'Couldn\'t reach the AI service. Check your connection, or try another network.',not_granted:'The coin identifier needs permission to use Claude. Reload the page to be asked again.',refused:'The AI wouldn\'t answer for this photo. Try a different one.',images_unavailable:'Photos can\'t be sent from this view. Open the page in a browser.',image_rejected:'That photo couldn\'t be used. Try another one.'};
+ if(!r.ok)throw{code:({daily_limit:'daily',slow_down:'rate_limited',too_large:'image_rejected',bad_request:'image_rejected'})[d.error]||'busy'};
+ return d}
+const SAY={cancelled:'Stopped.',daily:'The free coin checks for today are used up. They start again at midnight UTC.',busy:'The AI couldn\'t finish this one. Try again in a minute.',rate_limited:'That\'s a lot of coins in a row. Wait a minute, then try again.',offline:'Couldn\'t reach the AI service. Check your connection, or try another network.',not_granted:'The coin identifier needs permission to use Claude. Reload the page to be asked again.',refused:'The AI wouldn\'t answer for this photo. Try a different one.',images_unavailable:'Photos can\'t be sent from this view. Open the page in a browser.',image_rejected:'That photo couldn\'t be used. Try another one.'};
 $('idGo').onclick=async()=>{
  if(idCtl){idCtl.abort();return}
  const list=photos.filter(Boolean);if(!list.length)return;
- if(!inClaude&&!store.get('cs_gemini_key')){$('idErr').textContent=SAY.no_key;$('key').focus();return}
  idCtl=new AbortController();$('idGo').textContent='Stop';$('idErr').textContent='';$('idOut').innerHTML='<p>Looking at your coin. This can take up to a minute or two.</p>';
  try{found=clean(await askAI(list,idCtl.signal));showCoin()}
  catch(e){$('idOut').textContent='';$('idErr').textContent=SAY[e&&e.code]||'Something went wrong. Try again, with a sharp photo that fills the frame.'}
  finally{idCtl=null;$('idGo').textContent='Identify this coin'}
 };
-function clean(r){if(!r||typeof r!=='object')throw{code:'invalid_json'};const o={};for(const k in FIELDS){const v=r[k];o[k]=k==='is_coin'?v!==false:/^value_.*usd$/.test(k)?(typeof v==='number'&&isFinite(v)&&v>=0?v:null):v==null?'':String(v).slice(0,700)}
- if(!RAR.includes(o.rarity))o.rarity='Unknown';if(!['High','Medium','Low'].includes(o.confidence))o.confidence='Low';if(o.value_low_usd!=null&&o.value_high_usd!=null&&o.value_low_usd>o.value_high_usd)[o.value_low_usd,o.value_high_usd]=[o.value_high_usd,o.value_low_usd];return o}
+/* US dates where one mint's coins are worth far more: name | year | mint mark | where it is */
+const KEYDATES=[[/lincoln|wheat/i,1909,'S','on the front, under the date'],[/indian/i,1909,'S','on the back, under the wreath'],[/lincoln|wheat/i,1914,'D','on the front, under the date'],[/lincoln|wheat/i,1931,'S','on the front, under the date'],[/liberty head|v nickel/i,1912,'S','on the back, to the left of CENTS'],[/buffalo|indian head nickel/i,1926,'S','on the back, under FIVE CENTS'],[/mercury|winged/i,1916,'D','on the back, to the left of the base of the fasces'],[/barber|liberty head/i,1901,'S','on the back, under the eagle',/quarter/i],[/standing liberty/i,1927,'S','on the front, to the left of the date'],[/washington/i,1932,'D or S','on the back, under the eagle'],[/morgan/i,1889,'CC','on the back, under the wreath'],[/morgan/i,1893,'S','on the back, under the wreath'],[/morgan/i,1892,'S','on the back, under the wreath'],[/morgan/i,1879,'CC','on the back, under the wreath']];
+function keyDate(o){if(!/united states|^u\.?s\.?a?\.?$/i.test(o.country))return null;const y=+(o.year.match(/\b1[89]\d\d\b/)||[0])[0],k=KEYDATES.find(k=>k[1]===y&&k[0].test(o.name)&&(!k[4]||k[4].test(o.name+o.denomination)));return k&&{y,m:k[2],at:k[3]}}
+function clean(r){if(!r||typeof r!=='object')throw{code:'invalid_json'};const o={};for(const k in FIELDS){const v=r[k];o[k]=k==='is_coin'?v!==false&&!/^(false|no)$/i.test(String(v)):/^value_.*usd$/.test(k)?(typeof v==='number'&&isFinite(v)&&v>=0?v:null):v==null?'':String(v).slice(0,700)}
+ if(!RAR.includes(o.rarity))o.rarity='Unknown';if(!['High','Medium','Low'].includes(o.confidence))o.confidence='Low';if(o.value_low_usd!=null&&o.value_high_usd!=null&&o.value_low_usd>o.value_high_usd)[o.value_low_usd,o.value_high_usd]=[o.value_high_usd,o.value_low_usd];o.key=keyDate(o);if(o.key&&o.confidence==='High')o.confidence='Medium';return o}
 const usd=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:n<100&&n%1?2:0,maximumFractionDigits:n<100?2:0});
 const range=(a,b)=>a==null&&b==null?'No fair estimate':a==null||b==null||a===b?'About '+usd(a==null?b:a):usd(a)+' to '+usd(b);
 function showCoin(){const c=found,row=(k,v)=>v?'<tr><th scope="row">'+k+'</th><td>'+esc(v)+'</td></tr>':'';
@@ -279,13 +282,37 @@ function showCoin(){const c=found,row=(k,v)=>v?'<tr><th scope="row">'+k+'</th><t
  const q=encodeURIComponent([c.country,c.name,/^\d{3,4}/.test(c.year)?c.year.slice(0,4):''].filter(Boolean).join(' '));
  $('idOut').innerHTML='<h2 class="big">'+esc(c.name||'Unknown coin')+'</h2><p class="mut" style="margin:4px 0 0">'+esc([c.country,c.year].filter(Boolean).join(', '))+'</p>'
  +'<div class="stats"><div><b>'+esc(range(c.value_low_usd,c.value_high_usd))+'</b>estimated value</div><div><b>'+esc(c.rarity)+'</b>rarity</div><div><b>'+c.confidence+'</b>confidence</div></div>'
- +(c.confidence!=='High'?'<p class="note">The AI isn\'t certain about this one. Check it against the coin before relying on it.</p>':'')
+ +(c.key?'<p class="note"><b>Check the mint mark.</b> If this '+c.key.y+' coin has a small '+esc(c.key.m)+' '+esc(c.key.at)+', it could be worth far more than the estimate. The AI often misses it, so use a magnifying glass. Fakes are common too, so have a coin expert check it.</p>':c.confidence!=='High'?'<p class="note">The AI isn\'t certain about this one. Check it against the coin before relying on it.</p>':'')
  +'<table class="spec">'+row('Country',c.country)+row('Date',c.year)+row('Value on the coin',c.denomination)+row('Mint',c.mint)+row('How rare',c.rarity_reason)+row('Number made',c.mintage)+row('Condition',c.condition)+row('What sets the price',c.value_reason)+row('Metal',c.composition)+row('Diameter',c.diameter)+row('Weight',c.weight)+row('Front (obverse)',c.obverse)+row('Back (reverse)',c.reverse)+row('Designer',c.designer)+row('History',c.history)+row('To be more certain',c.check)+'</table>'
  +'<div class="row"><button class="primary" id="idSave">Save to my collection</button><a class="btn" target="_blank" rel="noopener" href="https://www.ebay.com/sch/i.html?_nkw='+q+'&LH_Sold=1&LH_Complete=1">See recent sale prices</a><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q='+q+'+numista">Find on Numista</a></div>'
  +'<p class="mut small">This is an AI estimate from photos, not an appraisal. It can be wrong, and it can\'t confirm a coin is genuine. Ask a coin dealer before you buy or sell anything valuable.</p>';
  $('idSave').onclick=()=>{if(!me){location.hash='signin';return}
   const a=coll();a.push({id:'ai-'+Date.now(),year:(c.year.match(/\d{3,4}/)&&!/^not/i.test(c.year))?c.year.match(/\d{3,4}/)[0]:'Unknown',grade:c.condition.split(/[,.;(]/)[0].slice(0,40)||'Not graded',qty:1,c:{name:c.name||'Unknown coin',country:c.country,lo:c.value_low_usd,hi:c.value_high_usd}});save(a);$('idSave').textContent='Saved';$('idSave').disabled=true};
 }
+/* world coins: live search of Wikimedia Commons */
+const COMMONS='https://commons.wikimedia.org/w/api.php',COINISH=/\bcoin(s|age)?\b|numismat|denari|sesterti|solid(us|i)\b|drachm|dinar|dirham|rupee|\bcash\b|tsūhō|\bmohur|thaler|taler|ducat|florin|monnaie|münze|moneda|moneta/i,NOTCOIN=/postcard|laundr|locker|vending|book|map of|holder|container|card reader|slot machine|arcade|building|bitcoin|crypto|logo|\bflag|portrait of|telephone|parking/i;
+let wq='',wc=null,wctl=null,wgot=0;
+const plain=h=>{const d=new DOMParser().parseFromString(h||'','text/html');return (d.body.textContent||'').replace(/\s+/g,' ').trim()};
+async function world(more){
+ if(!more){wq=$('wq').value.trim();wc=null;wgot=0;$('wgrid').textContent='';$('wn').textContent=''}
+ if(wctl)wctl.abort();const ctl=wctl=new AbortController();$('wmore').hidden=true;$('wmsg').textContent='Searching…';
+ let shown=0,total=null;
+ try{for(let page=0;page<4&&shown<24;page++){
+  const p={origin:'*',format:'json',action:'query',generator:'search',gsrsearch:'coin '+wq.replace(/[:"|]/g,' ')+' filetype:bitmap',gsrnamespace:6,gsrlimit:40,gsrinfo:'totalhits',prop:'imageinfo',iiprop:'url|size|extmetadata',iiurlwidth:250,iiextmetadatafilter:'LicenseShortName|LicenseUrl|Artist|Categories',...(wc||{})};
+  let d;for(let k=0;;k++){try{const r=await fetch(COMMONS+'?'+new URLSearchParams(p),{signal:ctl.signal});d=await r.json();if(d.error)throw Error(d.error.code);break}catch(e){if(ctl.signal.aborted)return;if(k>2)throw e;await new Promise(r=>setTimeout(r,2500*(k+1)));if(ctl.signal.aborted)return}}
+  if(ctl.signal.aborted)return;
+  if(d.query&&d.query.searchinfo)total=d.query.searchinfo.totalhits;
+  for(const x of Object.values((d.query&&d.query.pages)||{}).sort((a,b)=>a.index-b.index)){const i=x.imageinfo&&x.imageinfo[0];if(!i||!i.thumburl)continue;const m=i.extmetadata||{},cats=(m.Categories||{}).value||'',t=x.title.replace(/^File:/,'').replace(/\.\w+$/,'').replace(/_/g,' ');
+   if(!COINISH.test(cats)||NOTCOIN.test(t+' '+cats))continue;
+   const a=document.createElement('figure'),l=document.createElement('a'),im=document.createElement('img'),c=document.createElement('figcaption'),s=document.createElement('span');
+   l.href=/^https:\/\/commons\.wikimedia\.org\//.test(i.descriptionurl)?i.descriptionurl:'https://commons.wikimedia.org/';l.target='_blank';l.rel='noopener';im.src=i.thumburl;im.loading='lazy';im.alt='';const n=document.createElement('b');n.textContent=t;l.append(im,n);s.className='mut small';s.textContent=[plain((m.Artist||{}).value).replace(/^(.{4,40}?)\1$/,"$1").slice(0,60),plain((m.LicenseShortName||{}).value)].filter(Boolean).join(', ');c.append(s);a.append(l,c);$('wgrid').append(a);shown++;wgot++}
+  wc=d.continue||null;if(!wc)break}
+  if(total!==null&&!more)$('wn').textContent=total.toLocaleString()+' photos match';
+  $('wmsg').textContent=wgot?'':'No coins found. Try a country, a ruler or a coin name, such as "Japan yen" or "denarius".';$('wmore').hidden=!wc}
+ catch(e){$('wmsg').textContent='The photo library is busy or can\'t be reached. Wait a moment, then search again.';$('wmore').hidden=!wgot||!wc}
+}
+$('wform').onsubmit=e=>{e.preventDefault();world()};$('wmore').onclick=()=>world(true);
+document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{$('wq').value=b.dataset.w;world()});
 COINS.forEach((c,i)=>$('ref').add(new Option(c.name,i)));
 $('ref').add(new Option('Quarter (default)','auto'),0); $('ref').value='auto';
 
