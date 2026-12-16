@@ -70,6 +70,9 @@ details label{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px
   <label class="side"><span id="t0">Add the front</span><img id="i0" alt="Front of your coin" hidden><input class="sr" id="p0" type="file" accept="image/*"></label>
   <label class="side"><span id="t1">Add the back</span><img id="i1" alt="Back of your coin" hidden><input class="sr" id="p1" type="file" accept="image/*"></label></div>
   <div class="closeup"><label class="side"><span id="t2">Add a close-up</span><img id="i2" alt="Close-up of your coin" hidden><input class="sr" id="p2" type="file" accept="image/*"></label><p class="small" style="margin:0"><b>Mint mark close-up (optional)</b><br>Photograph the tiny letter that shows where the coin was made. It can change the value a lot.</p></div>
+  <p style="margin:14px 0 0"><button id="scOn" type="button">Use a microscope or webcam</button></p><p class="small" id="scMsg" role="status" style="margin:6px 0 0"></p>
+  <div id="scBox" hidden><label class="small">Camera <select id="scCam" style="max-width:100%"></select></label><video id="scVid" playsinline muted style="margin:8px 0;border-radius:4px;background:#000"></video><div class="row" style="margin:0"><button type="button" data-snap="0">Take front</button><button type="button" data-snap="1">Take back</button><button type="button" data-snap="2">Take close-up</button><button class="link" id="scStop" type="button">Turn off</button></div></div>
+  <label class="small" style="display:grid;gap:4px;margin-top:14px">Weight in grams (optional)<input id="wt" inputmode="decimal" autocomplete="off" placeholder="For example 5.67" style="max-width:180px"></label>
   <div class="row"><button class="primary" id="idGo" type="button" disabled>Identify this coin</button><button class="link" id="idNew" type="button" hidden>Start a new coin</button></div><p class="err" id="idErr" role="alert" style="margin:0"></p>
   <p class="mut small">Fill the frame with the coin, in bright light without glare. Your photos are sent to an AI service to be identified, and this site doesn't keep them. An answer can take up to two minutes.</p></div>
  <div id="idOut" aria-live="polite"></div></div></section>
@@ -215,7 +218,7 @@ function route(){
  let h=location.hash.slice(1)||'catalogue';const c=CAT.find(x=>x.id===h),ph=(h.match(/^photo-(\d{1,12})$/)||[])[1];
  let v=c?'coin':ph?'photo':['sources','catalogue','world','identify','scan','collection','signin'].includes(h)?h:'catalogue';
  if(v==='collection'&&!me){after='collection';v='signin'}else if(v==='signin')after=CAT.some(x=>x.id===prev)||prev==='identify'?prev:'collection';
- if(v!=='scan'&&stream){stream.getTracks().forEach(t=>t.stop());stream=null;video.hidden=true;canvas.hidden=false;$('snapBtn').disabled=true}
+ if(v!=='identify'&&scope)scopeOff();if(v!=='scan'&&stream){stream.getTracks().forEach(t=>t.stop());stream=null;video.hidden=true;canvas.hidden=false;$('snapBtn').disabled=true}
  ['catalogue','world','photo','sources','coin','collection','identify','scan','signin'].forEach(x=>$('v-'+x).hidden=x!==v);
  if(v==='catalogue')list();if(v==='coin')coinPage(c);if(v==='collection')collPage();if(v==='world'&&!$('wgrid').children.length)world();if(v==='signin')setMode(authMode);if(v==='photo')photoPage(ph);if(v==='sources')sourcesPage();if(v==='collection')sync();
  document.querySelectorAll('nav a').forEach(a=>{const on=a.hash==='#'+(v==='coin'?'catalogue':v==='photo'?'world':h);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
@@ -251,25 +254,27 @@ const inClaude=!!(window.claude&&window.claude.use);
 const photos=[null,null,null];let idCtl=null,found=null;
 const shrink=f=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onerror=()=>{URL.revokeObjectURL(u);no({code:'image'})};im.onload=()=>{const s=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no({code:'image'}),'image/jpeg',.88)};im.src=u});
 const b64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(b)});
-[0,1,2].forEach(i=>$('p'+i).addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('idErr').textContent='';
+async function setPhoto(i,f){$('idErr').textContent='';
  try{photos[i]=await shrink(f);const im=$('i'+i);if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(photos[i]);im.hidden=false;$('t'+i).hidden=true}catch(x){$('idErr').textContent='That picture couldn\'t be opened. Try a JPEG or PNG photo.'}
- e.target.value='';$('idGo').disabled=!photos[0]&&!photos[1];$('idNew').hidden=false}));
-$('idNew').onclick=()=>{if(idCtl)idCtl.abort();[0,1,2].forEach(i=>{photos[i]=null;const m=$('i'+i);if(m.src)URL.revokeObjectURL(m.src);m.removeAttribute('src');m.hidden=true;$('t'+i).hidden=false});found=null;$('idGo').disabled=true;$('idNew').hidden=true;$('idOut').textContent='';$('idErr').textContent=''};
+ $('idGo').disabled=!photos[0]&&!photos[1];$('idNew').hidden=false}
+[0,1,2].forEach(i=>$('p'+i).addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)setPhoto(i,f)}));
+$('idNew').onclick=()=>{if(idCtl)idCtl.abort();[0,1,2].forEach(i=>{photos[i]=null;const m=$('i'+i);if(m.src)URL.revokeObjectURL(m.src);m.removeAttribute('src');m.hidden=true;$('t'+i).hidden=false});found=null;$('wt').value='';$('idGo').disabled=true;$('idNew').hidden=true;$('idOut').textContent='';$('idErr').textContent=''};
 ['cs_ai_key','cs_gemini_key'].forEach(k=>store.del(k));
 const CLOSE='\n\nThe last photo is an extra close-up of a small detail of the same coin, usually the mint mark. Read the letter in it carefully and use it to decide the mint, rarity and value.';
-async function askAI(list,signal,close){
- if(inClaude){const sample=await window.claude.use('sample');if(!sample)throw{code:'not_granted'};return sample.json(ASK+(close?CLOSE:'')+asJson(),{images:list,modelTier:'complex',signal})}
+const WEIGHED=g=>'\n\nThe owner weighed this coin: '+g+' grams. Use that to choose between metals or versions, and say in check if it does not fit.';
+async function askAI(list,signal,close,grams){
+ if(inClaude){const sample=await window.claude.use('sample');if(!sample)throw{code:'not_granted'};return sample.json(ASK+(close?CLOSE:'')+(grams?WEIGHED(grams):'')+asJson(),{images:list,modelTier:'complex',signal})}
  const images=[];for(const x of list)images.push('data:image/jpeg;base64,'+await b64(x));
- let r,d;try{r=await fetch(SERVER,{method:'POST',signal,headers:{'content-type':'application/json'},body:JSON.stringify({images,closeup:!!close})});d=await r.json()}
+ let r,d;try{r=await fetch(SERVER,{method:'POST',signal,headers:{'content-type':'application/json'},body:JSON.stringify({images,closeup:!!close,grams:grams||undefined})});d=await r.json()}
  catch(e){throw{code:e.name==='AbortError'?'cancelled':'offline'}}
  if(!r.ok)throw{code:({daily_limit:'daily',slow_down:'rate_limited',too_large:'image_rejected',bad_request:'image_rejected'})[d.error]||'busy'};
  return d}
 const SAY={cancelled:'Stopped.',daily:'The free coin checks for today are used up. They start again at midnight UTC.',busy:'The AI couldn\'t finish this one. Try again in a minute.',rate_limited:'That\'s a lot of coins in a row. Wait a minute, then try again.',offline:'Couldn\'t reach the AI service. Check your connection, or try another network.',not_granted:'The coin identifier needs permission to use Claude. Reload the page to be asked again.',refused:'The AI wouldn\'t answer for this photo. Try a different one.',images_unavailable:'Photos can\'t be sent from this view. Open the page in a browser.',image_rejected:'That photo couldn\'t be used. Try another one.'};
 $('idGo').onclick=async()=>{
  if(idCtl){idCtl.abort();return}
- const list=photos.filter(Boolean);if(!list.length)return;
+ const list=photos.filter(Boolean);if(!list.length)return;const grams=weightRead();if(Number.isNaN(grams)){$('idErr').textContent='Enter the weight as a number of grams, such as 5.67, or leave it empty.';return}
  idCtl=new AbortController();const t0=Date.now(),tick=setInterval(()=>{const s=document.getElementById('secs');if(s)s.textContent=Math.round((Date.now()-t0)/1000)+' seconds so far'},1000);$('idGo').textContent='Stop';$('idErr').textContent='';$('idOut').innerHTML='<p>Looking at your coin. This usually takes 30 to 100 seconds.</p><p class="mut small" id="secs" aria-hidden="true"></p>';
- try{found=clean(await askAI(list,idCtl.signal,!!photos[2]));showCoin()}
+ try{found=clean(await askAI(list,idCtl.signal,!!photos[2],grams));found.weighed=grams;showCoin()}
  catch(e){$('idOut').textContent='';$('idErr').textContent=SAY[e&&e.code]||'Something went wrong. Try again, with a sharp photo that fills the frame.'}
  finally{clearInterval(tick);idCtl=null;$('idGo').textContent='Identify this coin'}
 };
@@ -294,7 +299,7 @@ function showCoin(){const c=found,row=(k,v)=>v?'<tr><th scope="row">'+k+'</th><t
  $('idOut').innerHTML='<h2 class="big">'+esc(c.name||'Unknown coin')+'</h2><p class="mut" style="margin:4px 0 0">'+esc([c.country,c.year].filter(Boolean).join(', '))+'</p>'
  +'<div class="stats"><div><b>'+esc(range(c.value_low_usd,c.value_high_usd))+'</b>estimated value</div><div><b>'+esc(c.rarity)+'</b>rarity</div><div><b>'+c.confidence+'</b>confidence</div></div>'
  +(c.key?'<p class="note"><b>Check the mint mark.</b> If this '+c.key.y+' coin has a small '+esc(c.key.m)+' '+esc(c.key.at)+', it could be worth far more than the estimate. '+(photos[2]?'Look at it with a magnifying glass, even if the AI read it.':'Add a close-up of that spot, then identify it again.')+' Fakes are common too, so have a coin expert check it.</p>':c.confidence!=='High'?'<p class="note">The AI isn\'t certain about this one. Check it against the coin before relying on it.</p>':'')
- +'<table class="spec">'+row('Country',c.country)+row('Date',c.year)+row('Value on the coin',c.denomination)+row('Mint',c.mint)+row('How rare',c.rarity_reason)+row('Condition',c.condition)+row('What sets the price',c.value_reason)+row('Metal',c.composition)+row('Diameter',c.diameter)+row('Weight',c.weight)+row('Front (obverse)',c.obverse)+row('Back (reverse)',c.reverse)+row('Designer',c.designer)+row('History',c.history)+row('To be more certain',c.check)+'</table>'+(c.facts?'<p class="mut small">Metal, size, weight and designer are from this site\'s catalogue, not the AI.</p>':'')
+ +weighNote(c)+'<table class="spec">'+row('Country',c.country)+row('Date',c.year)+row('Value on the coin',c.denomination)+row('Mint',c.mint)+row('How rare',c.rarity_reason)+row('Condition',c.condition)+row('What sets the price',c.value_reason)+row('Metal',c.composition)+row('Diameter',c.diameter)+row('Weight',c.weight)+row('Front (obverse)',c.obverse)+row('Back (reverse)',c.reverse)+row('Designer',c.designer)+row('History',c.history)+row('To be more certain',c.check)+'</table>'+(c.facts?'<p class="mut small">Metal, size, weight and designer are from this site\'s catalogue, not the AI.</p>':'')
  +'<section><h2>Does yours look like this?</h2><div id="cmp"></div></section>'
  +'<div class="row"><button class="primary" id="idSave">Save to my collection</button><a class="btn" target="_blank" rel="noopener" href="https://www.ebay.com/sch/i.html?_nkw='+q+'&LH_Sold=1&LH_Complete=1">See recent sale prices</a><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q='+q+'+numista">Find on Numista</a></div>'
  +'<p class="mut small">This is an AI estimate from photos, not an appraisal. It can be wrong, and it can\'t confirm a coin is genuine. Ask a coin dealer before you buy or sell anything valuable.</p>';
@@ -313,6 +318,29 @@ async function compare(c){const el=$('cmp');
  try{for(const q of [short+' '+y,short,c.country+' '+c.denomination.replace(/\(.*?\)/g,'')]){if(!q.trim())continue;const r=await commons(q,null);if(found!==c)return;if(r.items.length>=2){r.items.slice(0,6).forEach(x=>g.append(tile(x)));el.textContent='';el.append(g);return}}el.innerHTML='<p class="mut small">No similar photos found.</p>'}
  catch(e){if(found===c)el.innerHTML='<p class="mut small">The photo library is busy, so there\'s nothing to compare right now.</p>'}
 }
+/* USB microscope or webcam on the Identify page */
+let scope=null;
+function scopeOff(){if(scope){scope.getTracks().forEach(t=>t.stop());scope=null}$('scVid').srcObject=null;$('scBox').hidden=true;$('scOn').hidden=false}
+async function scopeOn(id){$('scMsg').textContent='';
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('scMsg').textContent='This browser can\'t use a camera here. Add photos instead.';return}
+ try{if(scope)scope.getTracks().forEach(t=>t.stop());
+  scope=await navigator.mediaDevices.getUserMedia({video:{...(id?{deviceId:{exact:id}}:{}),width:{ideal:1920},height:{ideal:1080}}});
+  let cams=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+  if(!id){const best=cams.find(d=>/microscope|usb|uvc|pc cam|webcam|general/i.test(d.label)&&!/facetime|built-in|iphone|continuity|virtual/i.test(d.label)),cur=scope.getVideoTracks()[0].getSettings().deviceId;if(best&&best.deviceId!==cur)return scopeOn(best.deviceId)}
+  if(location.hash!=='#identify'){scopeOff();return}
+  const cur=scope.getVideoTracks()[0].getSettings().deviceId;$('scCam').textContent='';cams.forEach((d,i)=>$('scCam').add(new Option(d.label||'Camera '+(i+1),d.deviceId,false,d.deviceId===cur)));
+  scope.getVideoTracks()[0].onended=()=>{scopeOff();$('scMsg').textContent='The camera was unplugged.'};
+  $('scBox').hidden=false;$('scOn').hidden=true;$('scVid').srcObject=scope;await $('scVid').play()}
+ catch(e){const n=e&&e.name;scopeOff();$('scMsg').textContent=n==='NotAllowedError'?'Camera access is blocked. Allow it in your browser\'s site settings, then try again.':n==='NotFoundError'||n==='OverconstrainedError'?'No camera was found. Check the cable, and choose PC Camera on the microscope.':n==='NotReadableError'?'Another app is using that camera. Close it, then try again.':'The camera couldn\'t start. Unplug it, plug it back in, and try again.'}}
+$('scOn').onclick=()=>scopeOn();$('scStop').onclick=scopeOff;$('scCam').onchange=e=>scopeOn(e.target.value);
+document.querySelectorAll('[data-snap]').forEach(b=>b.onclick=()=>{const v=$('scVid');if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toBlob(x=>x&&setPhoto(+b.dataset.snap,x),'image/jpeg',.95)});
+/* weight from a scale, checked against the catalogue */
+function weightRead(){const s=$('wt').value.trim().replace(',','.');if(!s)return null;const n=+s;return isFinite(n)&&n>0&&n<2000?n:NaN}
+const WANT=(c,y)=>c.id==='indian-cent'&&y<1865?(y===1864?[4.67,3.11]:[4.67]):c.id==='wheat-cent'&&y===1943?[2.7]:c.id==='memorial-cent'&&y>1981?(y===1982?[3.11,2.5]:[2.5]):c.id==='kennedy-silver'&&y>1964?[11.5]:c.id==='eisenhower-dollar'?[22.68,24.59]:[+c.g];
+function weighNote(c){const w=c.weighed;if(!w)return '';const aw=+((c.weight.match(/\d+(\.\d+)?\s*g/)||[''])[0].replace(/[^\d.]/g,'')),want=c.cat?WANT(c.cat,c.yr):aw?[aw]:[];if(!want.length)return '';
+ const best=want.reduce((a,b)=>Math.abs(b-w)<Math.abs(a-w)?b:a),d=w-best,tol=Math.max(.2,best*.035),say=want.map(x=>x+' g').join(' or ');
+ const m=Math.abs(d)<=tol?'<b>The weight fits.</b> Yours is '+w+' g and it should be '+say+'. That\'s a good sign, but it doesn\'t prove the coin is genuine.':d<0&&-d<=best*.08+.1?'<b>A little light.</b> Yours is '+w+' g and it should be '+say+'. Heavy wear can do that.':'<b>The weight doesn\'t fit.</b> Yours is '+w+' g and it should be '+say+'. It could be a different coin, a mint error or a fake. Check that the scale reads 0 when empty and is set to grams.';
+ return '<p class="note">'+m+(c.cat?'':' The expected weight is the AI\'s figure, so check it.')+'</p>'}
 /* world coins: live search of Wikimedia Commons */
 const COMMONS='https://commons.wikimedia.org/w/api.php',COINISH=/\bcoin(s|age)?\b|numismat|denari|sesterti|solid(us|i)\b|drachm|dinar|dirham|rupee|\bcash\b|tsūhō|\bmohur|thaler|taler|ducat|florin|monnaie|münze|moneda|moneta/i,NOTCOIN=/postcard|laundr|locker|vending|book|map of|holder|container|card reader|slot machine|arcade|building|bitcoin|crypto|logo|\bflag|portrait of|telephone|parking/i;
 let wq='',wc=null,wctl=null,wgot=0;
