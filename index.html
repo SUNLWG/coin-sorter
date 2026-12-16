@@ -58,14 +58,14 @@ details label{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px
 <section id="v-collection" hidden></section>
 <section id="v-identify" hidden><h1>Identify a coin</h1>
  <p>Photograph one coin from any country. You'll get the country, date, rarity, estimated value and more. Both sides give the best answer.</p>
- <div id="keyBox" class="panel" hidden><h2>Add your Claude API key</h2><p>The AI needs a paid key from <a href="https://platform.claude.com/" target="_blank" rel="noopener">platform.claude.com</a>. Each coin costs a few cents, so set a low spending limit there first.</p>
- <form id="keyForm" class="form" novalidate><label>API key<input id="key" type="password" autocomplete="off" style="width:min(340px,75vw)!important"></label><button class="primary">Save key</button></form><p class="err small" id="keyErr" role="alert"></p><p class="mut small" style="margin:0">It's saved in this browser only and sent only to Claude. Don't add it on a shared computer.</p></div>
+ <div id="keyBox" class="panel" hidden><h2>One-time setup: add a free Gemini key</h2><ol style="margin:8px 0;padding-left:22px"><li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> and sign in with Google.</li><li>Click <b>Create API key</b> and copy it.</li><li>Paste it here.</li></ol>
+ <form id="keyForm" class="form" novalidate><label>Gemini key<input id="key" type="password" autocomplete="off" style="width:min(340px,75vw)!important"></label><button class="primary">Save key</button></form><p class="err small" id="keyErr" role="alert"></p><p class="mut small" style="margin:0">It's saved in this browser only and sent only to Google. Don't add it on a shared computer.</p></div>
  <div class="ident"><div><div class="sides">
   <label class="side"><span id="t0">Add the front</span><img id="i0" alt="Front of your coin" hidden><input class="sr" id="p0" type="file" accept="image/*"></label>
   <label class="side"><span id="t1">Add the back</span><img id="i1" alt="Back of your coin" hidden><input class="sr" id="p1" type="file" accept="image/*"></label></div>
   <div class="row"><button class="primary" id="idGo" type="button" disabled>Identify this coin</button></div><p class="err" id="idErr" role="alert" style="margin:0"></p>
-  <p class="mut small">Fill the frame with the coin, in bright light without glare. The photos are sent to Claude to be identified.</p>
-  <p class="mut small" id="keyOn" hidden>Your API key is saved in this browser. <button class="link" id="keyOff" type="button">Remove key</button></p></div>
+  <p class="mut small">Fill the frame with the coin, in bright light without glare. Your photos are sent to <span id="who"></span> to be identified. <span id="train">On Google's free plan, Google may use them to improve its products, so photograph only the coin.</span></p>
+  <p class="mut small" id="keyOn" hidden>Your Gemini key is saved in this browser. <button class="link" id="keyOff" type="button">Remove key</button></p></div>
  <div id="idOut" aria-live="polite"></div></div></section>
 <section id="v-scan" hidden><h1>Count US coins</h1>
  <p>Lay your US coins on a plain sheet of paper with a little space between them, then take a photo from straight above.</p>
@@ -217,11 +217,10 @@ function route(){
 {const s=store.get('cs_session');if(s&&Object.prototype.hasOwnProperty.call(accounts(),s))me=s}
 addEventListener('hashchange',route);
 /* ---- identify one coin with AI ---- */
-const SDK='https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.21.0/+esm';
+const GEM='https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent';
 const RAR=['Very common','Common','Uncommon','Scarce','Rare','Very rare','Unknown'];
 const S={type:'string'},NUM={anyOf:[{type:'number'},{type:'null'}]};
 const FIELDS={is_coin:{type:'boolean'},name:S,country:S,denomination:S,year:S,mint:S,composition:S,diameter:S,weight:S,obverse:S,reverse:S,designer:S,mintage:S,rarity:{type:'string',enum:RAR},rarity_reason:S,condition:S,value_low_usd:NUM,value_high_usd:NUM,value_reason:S,history:S,confidence:{type:'string',enum:['High','Medium','Low']},check:S};
-const SCHEMA={type:'object',properties:FIELDS,required:Object.keys(FIELDS),additionalProperties:false};
 const ASK=`You are helping someone identify one coin from photos. The first photo is one side. If there is a second photo, it is the other side of the same coin.
 
 Work from what is visible: the lettering, date, mint mark, portrait, symbols, metal colour and wear. Coins can be from any country and any period.
@@ -238,6 +237,7 @@ How to fill in the answer:
 - history: one or two interesting sentences about the coin.
 - check: what would make the identification or value more certain, such as a detail to photograph, weigh or measure, and any sign it could be a copy.
 - Use short, plain English. Leave a text field empty if you don't know.`;
+const asJson=()=>'\n\nReply with only one JSON object with exactly these keys: '+Object.keys(FIELDS).join(', ')+'. is_coin is true or false. The two value fields are numbers or null. rarity is one of: '+RAR.join(', ')+'. confidence is High, Medium or Low. Everything else is a string.';
 const inClaude=!!(window.claude&&window.claude.use);
 const photos=[null,null];let idCtl=null,found=null;
 const shrink=f=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onerror=()=>{URL.revokeObjectURL(u);no({code:'image'})};im.onload=()=>{const s=Math.min(1,1500/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no({code:'image'}),'image/jpeg',.9)};im.src=u});
@@ -245,27 +245,26 @@ const b64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onloa
 [0,1].forEach(i=>$('p'+i).addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('idErr').textContent='';
  try{photos[i]=await shrink(f);const im=$('i'+i);if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(photos[i]);im.hidden=false;$('t'+i).hidden=true}catch(x){$('idErr').textContent='That picture couldn\'t be opened. Try a JPEG or PNG photo.'}
  e.target.value='';$('idGo').disabled=!photos[0]&&!photos[1]}));
-function keyUI(){const k=store.get('cs_ai_key');$('keyBox').hidden=inClaude||!!k;$('keyOn').hidden=inClaude||!k}
-$('keyForm').onsubmit=e=>{e.preventDefault();const k=$('key').value.trim();if(!/^sk-ant-/.test(k)){$('keyErr').textContent='That doesn\'t look like a Claude API key. It should start with sk-ant-.';return}$('keyErr').textContent='';store.set('cs_ai_key',k);$('key').value='';keyUI()};
-$('keyOff').onclick=()=>{store.del('cs_ai_key');keyUI()};
+$('who').textContent=inClaude?'Claude':'Google Gemini';$('train').hidden=inClaude;store.del('cs_ai_key');
+function keyUI(){const k=store.get('cs_gemini_key');$('keyBox').hidden=inClaude||!!k;$('keyOn').hidden=inClaude||!k}
+$('keyForm').onsubmit=e=>{e.preventDefault();const k=$('key').value.trim();if(/^sk-/.test(k)||!/^[\w.-]{20,}$/.test(k)){$('keyErr').textContent='That doesn\'t look like a Gemini key. Copy the whole key from Google AI Studio.';return}$('keyErr').textContent='';store.set('cs_gemini_key',k);$('key').value='';keyUI()};
+$('keyOff').onclick=()=>{store.del('cs_gemini_key');keyUI()};
 async function askAI(list,signal){
- if(inClaude){const sample=await window.claude.use('sample');if(!sample)throw{code:'not_granted'};
-  return sample.json(ASK+'\n\nReply with only one JSON object with exactly these keys: '+Object.keys(FIELDS).join(', ')+'. is_coin is true or false. The two value fields are numbers or null. rarity is one of: '+RAR.join(', ')+'. confidence is High, Medium or Low. Everything else is a string.',{images:list,modelTier:'complex',signal})}
- const key=store.get('cs_ai_key');if(!key)throw{code:'no_key'};
- let A;try{A=(await import(SDK)).default}catch(e){throw{code:'offline'}}
- const client=new A({apiKey:key,dangerouslyAllowBrowser:true}),content=[];
- for(const b of list)content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:await b64(b)}});
- content.push({type:'text',text:ASK});
- try{const r=await client.beta.messages.create({model:'claude-opus-5-5',max_tokens:16000,betas:['server-side-fallback-2026-07-01'],fallbacks:'default',output_config:{effort:'high',format:{type:'json_schema',schema:SCHEMA}},messages:[{role:'user',content}]},{signal});
-  if(r.stop_reason==='refusal')throw{code:'refused'};if(r.stop_reason==='max_tokens')throw{code:'invalid_json'};
-  return JSON.parse(r.content.filter(b=>b.type==='text').map(b=>b.text).join(''))
- }catch(e){if(e instanceof A.APIUserAbortError)throw{code:'cancelled'};if(e instanceof A.AuthenticationError)throw{code:'bad_key'};if(e instanceof A.PermissionDeniedError)throw{code:'bad_key'};if(e instanceof A.RateLimitError)throw{code:'rate_limited'};if(e instanceof A.APIConnectionError)throw{code:'offline'};if(e instanceof A.BadRequestError&&/credit/i.test(e.message))throw{code:'no_credit'};throw e}
+ if(inClaude){const sample=await window.claude.use('sample');if(!sample)throw{code:'not_granted'};return sample.json(ASK+asJson(),{images:list,modelTier:'complex',signal})}
+ const key=store.get('cs_gemini_key');if(!key)throw{code:'no_key'};
+ const parts=[];for(const b of list)parts.push({inlineData:{mimeType:'image/jpeg',data:await b64(b)}});parts.push({text:ASK+asJson()});
+ let r,d;try{r=await fetch(GEM,{method:'POST',signal,headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{responseMimeType:'application/json'}})});d=await r.json()}
+ catch(e){throw{code:e.name==='AbortError'?'cancelled':'offline'}}
+ if(!r.ok){const m=JSON.stringify(d.error||{});throw{code:r.status===401||r.status===403||/API_KEY|API key/i.test(m)?'bad_key':r.status===429?'rate_limited':r.status>=500?'busy':'other'}}
+ const c=d.candidates&&d.candidates[0];if(!c||!c.content||!c.content.parts)throw{code:'refused'};
+ const t=c.content.parts.filter(p=>p.text&&!p.thought).map(p=>p.text).join('');
+ try{const v=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));return v}catch(e){throw{code:'invalid_json'}}
 }
-const SAY={cancelled:'Stopped.',no_key:'Add your key first.',bad_key:'That key was not accepted. Remove it and add a working one.',no_credit:'Your Claude API account is out of credit. Add some, then try again.',rate_limited:'Too many requests, or your usage limit was reached. Try again later.',offline:'Couldn\'t reach the AI service. Check your connection, or try another network.',not_granted:'The coin identifier needs permission to use Claude. Reload the page to be asked again.',refused:'The AI wouldn\'t answer for this photo. Try a different one.',images_unavailable:'Photos can\'t be sent from this view. Open the page in a browser.',image_rejected:'That photo couldn\'t be used. Try another one.'};
+const SAY={cancelled:'Stopped.',no_key:'Add your key first.',bad_key:'That key was not accepted. Remove it and add a working one.',busy:'The AI service is busy. Try again in a minute.',rate_limited:'You\'ve reached the limit for now. Wait a minute, or try again tomorrow if it keeps happening.',offline:'Couldn\'t reach the AI service. Check your connection, or try another network.',not_granted:'The coin identifier needs permission to use Claude. Reload the page to be asked again.',refused:'The AI wouldn\'t answer for this photo. Try a different one.',images_unavailable:'Photos can\'t be sent from this view. Open the page in a browser.',image_rejected:'That photo couldn\'t be used. Try another one.'};
 $('idGo').onclick=async()=>{
  if(idCtl){idCtl.abort();return}
  const list=photos.filter(Boolean);if(!list.length)return;
- if(!inClaude&&!store.get('cs_ai_key')){$('idErr').textContent=SAY.no_key;$('key').focus();return}
+ if(!inClaude&&!store.get('cs_gemini_key')){$('idErr').textContent=SAY.no_key;$('key').focus();return}
  idCtl=new AbortController();$('idGo').textContent='Stop';$('idErr').textContent='';$('idOut').innerHTML='<p>Looking at your coin. This can take up to a minute or two.</p>';
  try{found=clean(await askAI(list,idCtl.signal));showCoin()}
  catch(e){$('idOut').textContent='';$('idErr').textContent=SAY[e&&e.code]||'Something went wrong. Try again, with a sharp photo that fills the frame.'}
