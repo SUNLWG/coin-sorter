@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Coin Sorter</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap">
+<style>
+:root{--bg:#fff;--card:#fff;--line:#dcdfe1;--fg:#2b3135;--mut:#697177;--acc:#3c4a50}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;padding:8px 4px 24px;background:var(--bg);color:var(--fg);font:16px/1.5 Lato,-apple-system,"Helvetica Neue",Arial,sans-serif}
+h2,h3{font-weight:400;margin:0 0 12px}h2{font-size:24px}h3{font-size:20px}
+.acct{text-align:right;font-size:14px;color:var(--mut);margin-bottom:12px}.acct:empty{display:none}
+.acct a{margin-left:8px}
+main{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:32px;max-width:1060px;margin:auto}
+@media(max-width:720px){main{grid-template-columns:1fr;gap:24px}}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+button,select,.btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:8px 18px;font:inherit;color:var(--fg);background:#fff;border:1px solid #b9bfc3;border-radius:4px;cursor:pointer;touch-action:manipulation}
+button:hover,.btn:hover{background:#f4f5f6}
+.primary{background:var(--acc);border-color:var(--acc);color:#fff}.primary:hover{background:#2d383d}
+:focus-visible,.btn:focus-within{outline:2px solid #4a7c94;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.stage{background:#f4f5f6;border-radius:4px;overflow:hidden;min-height:220px}
+canvas,video{display:block;width:100%;height:auto;touch-action:manipulation}
+.hint{color:var(--mut);font-size:14px;margin:10px 0}
+details{font-size:14px;color:var(--mut)}summary{cursor:pointer;padding:8px 0}
+details label{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.bins{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:0 16px}
+.bin{border-top:2px solid var(--line);padding:10px 0 14px}.bin b{display:block;font-size:26px;font-weight:400;line-height:1.2}
+.bin small{color:var(--mut)}.unk{color:#a8321f}
+.total{font-size:20px;border-top:1px solid var(--line);padding-top:12px}
+.authbox{max-width:360px;margin:16px auto}
+.authbox label{display:block;font-size:14px;margin-bottom:12px}
+.authbox input{display:block;width:100%;min-height:44px;margin-top:4px;padding:8px 12px;font:inherit;border:1px solid #b9bfc3;border-radius:4px;background:#fff;color:var(--fg)}
+.authbox button{width:100%}#authSwap{border:0;text-decoration:underline}
+button:disabled{opacity:.45;cursor:default}
+body{padding:24px 20px 40px}
+.top{max-width:1060px;margin:0 auto 20px}.top h1{font-weight:400;font-size:32px;margin:0}
+</style></head><body>
+<header class="top"><h1>Coin Sorter</h1><div class="acct" id="acct"></div></header>
+<section id="auth" class="authbox" hidden>
+  <h2 id="authTitle">Sign in</h2>
+  <form id="authForm" novalidate>
+    <label>Email<input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off"></label>
+    <label>Password<input id="pw" type="password"></label>
+    <div id="pw2wrap" hidden><label>Confirm password<input id="pw2" type="password" autocomplete="new-password"></label></div>
+    <button class="primary" id="authGo" type="submit">Sign in</button>
+    <p id="authErr" class="unk hint" role="alert" style="color:#a8321f"></p>
+  </form>
+  <button id="authSwap" type="button"></button>
+  <p class="hint">Your account is saved in this browser only, so please don't reuse a password from another site.</p>
+</section>
+<main id="app" hidden>
+  <section>
+    <p style="margin:0 0 14px">Lay your US coins on a plain sheet of paper with a little space between them, then take a photo from straight above.</p>
+    <div class="row">
+      <label class="btn primary">Take a photo<input class="sr" id="shot" type="file" accept="image/*" capture="environment"></label>
+      <label class="btn">Choose a photo<input class="sr" id="file" type="file" accept="image/*"></label>
+      <button id="camBtn" type="button">Use live camera</button><button id="snapBtn" type="button" disabled>Scan</button>
+    </div>
+    <div class="stage"><video id="video" playsinline muted hidden></video><canvas id="canvas"></canvas></div>
+    <p class="hint" id="hint" aria-live="polite">Your photo will show up here. It stays on your device.</p>
+    <details><summary>Not quite right?</summary>
+      <label>Biggest coin in the photo <select id="ref"></select></label>
+      <label>Pick up fainter coins <input id="sens" type="range" min="10" max="90" value="50"></label>
+      <button id="rescan" type="button">Look again</button>
+    </details>
+  </section>
+  <section>
+    <h3>Your coins</h3>
+    <div class="bins" id="bins"></div>
+    <div class="total"><span id="total">$0.00</span> from <span id="count">0</span> coins</div>
+    <div id="aiOut" hidden></div><button id="aiBtn" hidden></button>
+  </section>
+</main>
+<script>
+const COINS=[
+  {name:'Dime',mm:17.91,val:.10,col:'#b8c0cc'},
+  {name:'Penny',mm:19.05,val:.01,col:'#c9794a'},
+  {name:'Nickel',mm:21.21,val:.05,col:'#9fb0a8'},
+  {name:'Quarter',mm:24.26,val:.25,col:'#6fb5ff'},
+  {name:'Dollar',mm:26.49,val:1,col:'#f5d36f'},
+  {name:'Half dollar',mm:30.61,val:.5,col:'#c58cff'},
+];
+const $=id=>document.getElementById(id);
+const video=$('video'),canvas=$('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+let blobs=[],stream=null,img=null,overrides=new Map();
+
+
+/* ---- AI coin identification (Claude via sample) ---- */
+let aiCoins=[],aiBusy=false;
+const AI_COLORS=['#ff7ad9','#7affb2','#7ad1ff','#ffd27a','#c49bff','#ff9b7a'];
+async function aiIdentify(){
+  if(!img){$('aiOut').textContent='Take or upload a photo first.';return}
+  if(aiBusy)return;
+  aiBusy=true;$('aiBtn').disabled=true;$('aiOut').textContent='AI is looking at your coins…';
+  try{
+    const off=document.createElement('canvas');off.width=img.width;off.height=img.height;
+    off.getContext('2d').putImageData(img,0,0);
+    const dataUrl=off.toDataURL('image/jpeg',0.85);
+    const res=await fetch('/api/identify',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({image:dataUrl.split(',')[1]})});
+    if(res.status===429)throw {code:'rate_limited'};
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const list=await res.json();
+    aiCoins=Array.isArray(list)?list.filter(c=>c&&isFinite(c.x)&&isFinite(c.y)):[];
+    draw();renderAI();
+  }catch(e){
+    $('aiOut').textContent=e&&e.code==='rate_limited'?'Too many requests — try again in a minute.':'AI identify failed. Try again.';
+  }finally{aiBusy=false;$('aiBtn').disabled=false}
+}
+function renderAI(){
+  const out=$('aiOut');out.textContent='';
+  if(!aiCoins.length){out.textContent='AI found no coins.';return}
+  const groups=new Map();
+  aiCoins.forEach((c,i)=>{
+    const key=String(c.country||'?')+'|'+String(c.name||'?');
+    const g=groups.get(key)||{country:String(c.country||'Unknown'),name:String(c.name||'Unknown'),face:String(c.face||''),n:0,usd:0,known:true,idx:[]};
+    g.n++;g.idx.push(i+1);if(typeof c.usd==='number')g.usd+=c.usd;else g.known=false;groups.set(key,g);
+  });
+  const ul=document.createElement('div');ul.className='bins';let total=0,all=true;
+  groups.forEach(g=>{
+    const d=document.createElement('div');d.className='bin';
+    const b=document.createElement('b');b.textContent=g.n;d.append(b);
+    d.append(document.createTextNode(g.name));d.append(document.createElement('br'));
+    const s=document.createElement('small');
+    s.textContent=g.country+(g.face?' · '+g.face:'')+(g.known?' · ≈$'+g.usd.toFixed(2):'');
+    d.append(s);ul.append(d);
+    if(g.known)total+=g.usd;else all=false;
+  });
+  out.append(ul);
+  const t=document.createElement('div');t.className='total';
+  t.textContent=aiCoins.length+' coins · ≈$'+total.toFixed(2)+(all?'':' (some unsure)')+' in face value';
+  out.append(t);
+}
+function drawAI(){
+  if(!aiCoins.length)return;
+  const fs=Math.max(14,canvas.width/40);ctx.font=`bold ${fs}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';
+  aiCoins.forEach((c,i)=>{
+    const x=c.x*canvas.width,y=c.y*canvas.height,r=fs*0.8;
+    ctx.fillStyle=AI_COLORS[i%AI_COLORS.length];ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+    ctx.fillStyle='#111';ctx.fillText(String(i+1),x,y+1);
+  });
+  ctx.textBaseline='alphabetic';
+}
+$('aiBtn').onclick=aiIdentify;
+
+/* ---- Email + password accounts (stored on THIS device only) ---- */
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}},del(k){try{localStorage.removeItem(k)}catch(e){delete mem[k]}}};
+const mem={};
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function hashPw(pw,saltHex){
+  const salt=saltHex?new Uint8Array(saltHex.match(/../g).map(h=>parseInt(h,16))):crypto.getRandomValues(new Uint8Array(16));
+  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:100000,hash:'SHA-256'},key,256);
+  return {salt:hex(salt),hash:hex(bits)};
+}
+const accounts=()=>{try{return JSON.parse(store.get('cs_accounts')||'{}')}catch(e){return {}}};
+let authMode='in';
+function showAuth(on){$('auth').hidden=!on;$('app').hidden=on}
+function setMode(m){
+  authMode=m;$('authTitle').textContent=m==='in'?'Sign in':'Create account';
+  $('pw2wrap').hidden=m==='in';$('authGo').textContent=m==='in'?'Sign in':'Sign up';
+  $('authSwap').textContent=m==='in'?'No account? Sign up':'Have an account? Sign in';
+  $('pw').autocomplete=m==='in'?'current-password':'new-password';$('authErr').textContent='';
+}
+$('authSwap').onclick=()=>setMode(authMode==='in'?'up':'in');
+$('authForm').addEventListener('submit',async e=>{
+  e.preventDefault();const err=$('authErr');err.textContent='';
+  const email=$('email').value.trim().toLowerCase(),pw=$('pw').value;
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent='Enter a valid email.';return}
+  if(pw.length<6){err.textContent='Password must be at least 6 characters.';return}
+  const acc=accounts();
+  try{
+    if(authMode==='up'){
+      if($('pw2').value!==pw){err.textContent='Passwords do not match.';return}
+      if(acc[email]){err.textContent='That email already has an account. Sign in instead.';return}
+      acc[email]=await hashPw(pw);store.set('cs_accounts',JSON.stringify(acc));
+    }else{
+      const a=acc[email];
+      if(!a||(await hashPw(pw,a.salt)).hash!==a.hash){err.textContent='Wrong email or password.';return}
+    }
+    store.set('cs_session',email);$('pw').value=$('pw2').value='';enterApp(email);
+  }catch(x){err.textContent='Could not complete sign-in on this browser.'}
+});
+function enterApp(email){
+  showAuth(false);const el=$('acct');el.textContent='';el.append(document.createTextNode(email+'  '));
+  const o=document.createElement('a');o.href='#';o.textContent='Sign out';o.style.color='var(--acc)';
+  o.onclick=ev=>{ev.preventDefault();store.del('cs_session');el.textContent='';showAuth(true);setMode('in')};el.append(o);
+}
+setMode('in');
+{const s=store.get('cs_session');if(s&&accounts()[s])enterApp(s);else showAuth(true)}
+
+
+COINS.forEach((c,i)=>$('ref').add(new Option(c.name,i)));
+$('ref').add(new Option('Quarter (default)','auto'),0); $('ref').value='auto';
+
+$('camBtn').onclick=async()=>{
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}}});
+    video.srcObject=stream;await video.play();video.hidden=false;canvas.hidden=true;
+    $('snapBtn').disabled=false;$('hint').textContent='Point at the coins, then press Scan.';
+  }catch(e){$('hint').textContent='Camera unavailable ('+e.message+'). Choose a photo instead.';}
+};
+$('snapBtn').onclick=()=>{
+  const w=video.videoWidth,h=video.videoHeight;canvas.width=w;canvas.height=h;
+  ctx.drawImage(video,0,0);img=ctx.getImageData(0,0,w,h);
+  video.hidden=true;canvas.hidden=false;stream.getTracks().forEach(t=>t.stop());
+  $('snapBtn').disabled=true;analyze(true);
+};
+$('shot').onchange=e=>$('file').onchange(e);
+$('file').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const im=new Image();im.onload=()=>{
+    const s=Math.min(1,1000/Math.max(im.width,im.height));
+    canvas.width=Math.round(im.width*s);canvas.height=Math.round(im.height*s);
+    ctx.drawImage(im,0,0,canvas.width,canvas.height);
+    img=ctx.getImageData(0,0,canvas.width,canvas.height);
+    video.hidden=true;canvas.hidden=false;analyze(true);
+  };im.src=URL.createObjectURL(f);
+};
+$('rescan').onclick=()=>img&&analyze();
+$('sens').oninput=()=>img&&analyze();
+$('ref').onchange=()=>classify();
+
+function analyze(fresh){
+  const {width:W,height:H,data}=img;overrides.clear();if(fresh){aiCoins=[];$('aiOut').textContent='';}
+  // background colour = median of border pixels
+  const b=[[],[],[]];const push=i=>{for(let k=0;k<3;k++)b[k].push(data[i*4+k])};
+  for(let x=0;x<W;x++){push(x);push((H-1)*W+x)}
+  for(let y=0;y<H;y++){push(y*W);push(y*W+W-1)}
+  const bg=b.map(a=>a.sort((p,q)=>p-q)[a.length>>1]);
+  // distance from background
+  const dist=new Float32Array(W*H);
+  for(let i=0;i<W*H;i++){
+    const dr=data[i*4]-bg[0],dg=data[i*4+1]-bg[1],db=data[i*4+2]-bg[2];
+    dist[i]=Math.sqrt(dr*dr+dg*dg+db*db);
+  }
+  // threshold: Otsu scaled by sensitivity
+  const hist=new Array(256).fill(0);let mx=0;
+  for(const d of dist)if(d>mx)mx=d;
+  const sc=255/(mx||1);for(const d of dist)hist[Math.min(255,d*sc|0)]++;
+  let sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];
+  let wB=0,sB=0,best=0,thr=40;
+  for(let t=0;t<256;t++){wB+=hist[t];if(!wB)continue;const wF=W*H-wB;if(!wF)break;
+    sB+=t*hist[t];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)**2;if(v>best){best=v;thr=t}}
+  thr=thr/sc*(1.5-$('sens').value/50*0.75+0.0); // higher sensitivity → lower threshold
+  const mask=new Uint8Array(W*H);for(let i=0;i<W*H;i++)mask[i]=dist[i]>thr?1:0;
+  // connected components
+  const lab=new Int32Array(W*H);let n=0;blobs=[];const stack=[];
+  for(let s=0;s<W*H;s++){
+    if(!mask[s]||lab[s])continue;n++;let a=0,sx=0,sy=0,minx=W,maxx=0,miny=H,maxy=0,r=0,g=0,bl=0;
+    stack.push(s);lab[s]=n;
+    while(stack.length){
+      const p=stack.pop(),x=p%W,y=(p/W)|0;a++;sx+=x;sy+=y;
+      if(x<minx)minx=x;if(x>maxx)maxx=x;if(y<miny)miny=y;if(y>maxy)maxy=y;
+      r+=data[p*4];g+=data[p*4+1];bl+=data[p*4+2];
+      if(x>0&&mask[p-1]&&!lab[p-1]){lab[p-1]=n;stack.push(p-1)}
+      if(x<W-1&&mask[p+1]&&!lab[p+1]){lab[p+1]=n;stack.push(p+1)}
+      if(y>0&&mask[p-W]&&!lab[p-W]){lab[p-W]=n;stack.push(p-W)}
+      if(y<H-1&&mask[p+W]&&!lab[p+W]){lab[p+W]=n;stack.push(p+W)}
+    }
+    const bw=maxx-minx+1,bh=maxy-miny+1;
+    blobs.push({a,cx:sx/a,cy:sy/a,bw,bh,minx,miny,
+      fill:a/(Math.PI/4*bw*bh),aspect:Math.min(bw,bh)/Math.max(bw,bh),
+      rgb:[r/a,g/a,bl/a],touch:minx===0||miny===0||maxx===W-1||maxy===H-1});
+  }
+  // keep round-ish blobs of plausible size
+  const minA=W*H*0.0005;
+  blobs=blobs.filter(o=>o.a>minA&&o.aspect>0.75&&o.fill>0.72&&o.fill<0.85+0.2&&!o.touch);
+  blobs.forEach(o=>o.d=2*Math.sqrt(o.a/Math.PI));
+  classify();
+}
+
+function classify(){
+  if(!blobs.length){draw();render();$('hint').textContent='No coins found. Try a plain background, with space between the coins.';return}
+  const refv=$('ref').value;
+  let pxPerMm;
+  if(refv==='auto'){
+    const sorted=blobs.map(o=>o.d).sort((a,b)=>a-b);
+    pxPerMm=sorted[sorted.length-1]/COINS.find(c=>c.name==='Quarter').mm;
+  }else pxPerMm=Math.max(...blobs.map(o=>o.d))/COINS[+refv].mm;
+  blobs.forEach((o,i)=>{
+    o.mm=o.d/pxPerMm;
+    if(overrides.has(i)){o.type=overrides.get(i);return}
+    let bi=-1,be=1e9;
+    COINS.forEach((c,k)=>{const e=Math.abs(c.mm-o.mm);if(e<be){be=e;bi=k}});
+    o.type=be<1.6?bi:-1;
+    // penny vs dime/nickel is mainly decided by size, but copper hue helps
+    const [r,g,b]=o.rgb,copper=r>g*1.18&&r>b*1.3;
+    if(o.type===1&&!copper&&be>0.6)o.type=-1;
+  });
+  draw();render();
+  $('hint').textContent='Found '+blobs.length+(blobs.length===1?' coin':' coins')+'. If one is wrong, tap it to change it.';
+}
+
+function draw(){
+  ctx.putImageData(img,0,0);
+  ctx.lineWidth=Math.max(3,canvas.width/250);ctx.textAlign='center';
+  const fs=Math.max(14,canvas.width/45);ctx.font=`bold ${fs}px system-ui`;
+  blobs.forEach(o=>{
+    const c=o.type>=0?COINS[o.type]:null;
+    ctx.strokeStyle=c?c.col:'#ff5a5a';
+    ctx.beginPath();ctx.arc(o.cx,o.cy,o.d/2+ctx.lineWidth,0,7);ctx.stroke();
+    const t=c?c.name:'?';const y=o.cy-o.d/2-fs*0.4;
+    ctx.fillStyle='rgba(0,0,0,.7)';const w=ctx.measureText(t).width+10;
+    ctx.fillRect(o.cx-w/2,y-fs,w,fs*1.3);ctx.fillStyle=ctx.strokeStyle;ctx.fillText(t,o.cx,y);
+  });
+  drawAI();
+}
+
+function render(){
+  const cnt=COINS.map(()=>0);let unk=0;
+  blobs.forEach(o=>o.type>=0?cnt[o.type]++:unk++);
+  let html='',total=0;
+  for(let k=COINS.length-1;k>=0;k--){
+    total+=cnt[k]*COINS[k].val;
+    html+=`<div class="bin" style="border-color:${cnt[k]?COINS[k].col:'var(--line)'}"><b>${cnt[k]}</b>${COINS[k].name}<br><small>$${(cnt[k]*COINS[k].val).toFixed(2)}</small></div>`;
+  }
+  if(unk)html+=`<div class="bin"><b class="unk">${unk}</b>Not sure<br><small>tap it to fix</small></div>`;
+  $('bins').innerHTML=html;$('total').textContent='$'+total.toFixed(2);$('count').textContent=blobs.length;
+}
+
+canvas.addEventListener('click',e=>{
+  if(!blobs.length)return;
+  const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*canvas.width/r.width,y=(e.clientY-r.top)*canvas.height/r.height;
+  const i=blobs.findIndex(o=>Math.hypot(o.cx-x,o.cy-y)<o.d/2);
+  if(i<0)return;
+  overrides.set(i,(blobs[i].type+1)%COINS.length); // cycle through types
+  classify();
+});
+render();
+</script></body></html>
