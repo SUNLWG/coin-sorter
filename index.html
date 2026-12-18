@@ -185,8 +185,21 @@ const BYID=new Map(CAT.map(c=>[c.id,c])),face=c=>c.country!==US?0:c.denom==='Gol
 const yrs=c=>!c.y2?'since '+c.y1:c.y1===c.y2?''+c.y1:c.y1+'–'+c.y2;
 const esc=s=>String(s).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';');
 const TONE={Silver:['#dfe3e6','#6f797f'],'Copper-nickel':['#cdd2d3','#656d71'],'Bronze or zinc':['#d9a680','#7a4527'],Brass:['#dcc07a','#7c5f22'],Gold:['#ecd07a','#7c5f12'],Aluminum:['#e3e6e7','#707a7f'],'Two metals':['#dcc07a','#656d71'],Nickel:['#d5d6d1','#676a64'],Steel:['#d9dde0','#6b757b']};
-function pic(c){const [a,b]=TONE[c.metal],t=FACE[c.denom]||c.val.replace(/ (dollars?|cents?)$/,'').replace(/^/,c.denom==='Gold'?'$':''),n=Math.max(t.length,2);
- return '<svg viewBox="0 0 92 92" role="img" aria-label="No photo yet"><circle cx="46" cy="46" r="44" fill="'+a+'" stroke="'+b+'" stroke-width="2"/><circle cx="46" cy="46" r="37" fill="none" stroke="'+b+'" opacity=".5"/><text x="46" y="46" dy=".35em" text-anchor="middle" font-size="'+Math.min(28,100/n)+'" font-weight="700" fill="'+b+'">'+esc(t)+'</text></svg>'}
+/* a drawing of the coin, for coins with no free photo: metal colour, ridged rim, country on top, value in the middle, a hole or flat sides where the real coin has them */
+const SIDES={seven:7,eleven:11,twelve:12,thirteen:13,nine:9};
+function pic(c){const [a,b]=TONE[c.metal]||TONE.Silver,t=FACE[c.denom]||c.val.replace(/ (dollars?|cents?)$/,'').replace(/^/,c.denom==='Gold'?'$':''),n=Math.max(t.length,2),k=(c.metal||'x').replace(/\W/g,''),two=c.metal==='Two metals',GOLD=/brass|bronze|nordic gold|copper-plated|gold/i,rm=/([^,]*)ring/i.exec(c.comp||''),cm=/([^,]*)(center|centre|core)/i.exec(c.comp||''),goldRing=two&&!!rm&&GOLD.test(rm[1])&&!(cm&&GOLD.test(cm[1]));
+ const sm=/(seven|nine|eleven|twelve|thirteen) sides/.exec((c.edge||'')+' '+(c.note||''))||(/twelve-sided/.test(c.name)?[0,'twelve']:null),N=sm?SIDES[sm[1]]:0;
+ const poly=(r,o)=>{let p=[];for(let q=0;q<N;q++){const t=2*Math.PI*q/N-Math.PI/2+(o||0);p.push((46+r*Math.cos(t)).toFixed(1)+','+(46+r*Math.sin(t)).toFixed(1))}return p.join(' ')};
+ const shape=(r,attrs)=>N?'<polygon points="'+poly(r)+'" '+attrs+'/>':'<circle cx="46" cy="46" r="'+r+'" '+attrs+'/>';
+ const land=(c.country==='United States'?'United States of America':c.country==='Euro area'?'Euro':c.country).toUpperCase(),fs=Math.min(7.2,150/Math.max(land.length,8));
+ const hole=/hole in the middle/i.test(c.note||'');
+ return '<svg viewBox="0 0 92 92" role="img" aria-label="Drawing of the coin: no free photo yet"><defs><radialGradient id="cg'+k+'" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'" stop-opacity=".55"/></radialGradient>'+(two?'<radialGradient id="cgsil" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="#cfd3d4"/><stop offset="1" stop-color="#656d71" stop-opacity=".55"/></radialGradient>':'')+'<path id="cgarc" d="M14,46 a32,32 0 0,1 64,0" fill="none"/></defs>'
+  +shape(44,'fill="'+(two&&!goldRing?'url(#cgsil)':'url(#cg'+k+')')+'" stroke="'+b+'" stroke-width="1.5"')
+  +(N?'':'<circle cx="46" cy="46" r="42.6" fill="none" stroke="'+b+'" stroke-width="2.2" stroke-dasharray=".8 1.1" opacity=".55"/>')
+  +(two?shape(29,'fill="'+(goldRing?'url(#cgsil)':'url(#cg'+k+')')+'" stroke="'+b+'" stroke-width="1"'):shape(37,'fill="none" stroke="'+b+'" opacity=".45"'))
+  +'<text font-size="'+fs+'" font-weight="700" letter-spacing=".6" fill="'+b+'" opacity=".85"><textPath href="#cgarc" startOffset="50%" text-anchor="middle">'+esc(land)+'</textPath></text>'
+  +(hole?'<circle cx="46" cy="46" r="7" fill="#fff" stroke="'+b+'" stroke-width="1.5"/>':'')
+  +'<text x="46" y="'+(hole?62:48)+'" dy=".35em" text-anchor="middle" font-size="'+Math.min(hole?16:24,(hole?70:92)/n)+'" font-weight="700" fill="'+b+'">'+esc(t)+'</text></svg>'}
 const own1=(id,i)=>{const p=(PH[id]||[])[i];return p?{src:'photos/'+id+'-'+i+'.jpg',page:p[0],cr:p[1],i}:null};
 const shots=c=>[0,1].map(i=>own1(c.id,i)||(c.p&&i!==c.side?own1(c.p,i):null));
 /* both sides in the list: a photo where there is one, the drawn coin where there isn't */
