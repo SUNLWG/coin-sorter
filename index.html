@@ -5,7 +5,7 @@
 :root{--fg:#263238;--mut:#5f6b72;--line:#d9dee1;--acc:#2f5163;--soft:#f3f5f6}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:#fff;color:var(--fg);font:16px/1.5 Lato,-apple-system,"Helvetica Neue",Arial,sans-serif}
+body{margin:0;background:#f3efe6;color:var(--fg);font:16px/1.5 Lato,-apple-system,"Helvetica Neue",Arial,sans-serif}
 a{color:#1f5f80}h1,h2,h3{font-weight:700;line-height:1.25;margin:0}h1{font-size:28px}h2{font-size:20px}
 button,select,input,.btn{font:inherit;color:inherit}
 button,select,.btn{min-height:44px;padding:8px 16px;background:#fff;border:1px solid #aab4ba;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
@@ -15,14 +15,14 @@ input:not([type=range]):not([type=file]){min-height:44px;padding:8px 12px;border
 :focus-visible,.btn:focus-within{outline:2px solid #2d86b3;outline-offset:2px}
 .link{border:0;min-height:0;padding:4px 0;background:none!important;color:#1f5f80;text-decoration:underline}
 .wrap{max-width:1080px;margin:auto;padding:0 20px}
-header{background:var(--acc);color:#fff}header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:0 28px}
+header{background:var(--acc);color:#fff;position:sticky;top:0;z-index:8}header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:0 28px}
 .brand{color:#fff;text-decoration:none;font-weight:700;font-size:20px;padding:14px 0}
 nav{display:flex;gap:22px;flex:1}nav a{color:#dbe6ec;text-decoration:none;padding:14px 0 11px;border-bottom:3px solid transparent;white-space:nowrap}
 nav a[aria-current]{color:#fff;border-color:#e3b65b}
 #acct{font-size:14px;padding:8px 0;overflow-wrap:anywhere}#acct a,#acct button{color:#fff}
 main.wrap{padding-top:28px;padding-bottom:56px;min-height:70vh}.mut{color:var(--mut)}.small{font-size:14px}
 .cat{display:grid;grid-template-columns:220px minmax(0,1fr);gap:36px;margin-top:20px}
-.filters{display:grid;gap:14px;align-content:start}.filters label,.form label{display:grid;gap:4px;font-size:14px}.filters .link{justify-self:start}.filters select{width:100%;justify-content:start}
+.filters{display:grid;gap:14px;align-content:start}@media(min-width:761px){.filters{position:sticky;top:72px}}.filters label,.form label{display:grid;gap:4px;font-size:14px}.filters .link{justify-self:start}.filters select{width:100%;justify-content:start}
 .coinrow{display:grid;grid-template-columns:192px minmax(0,1fr);gap:18px;align-items:center;padding:14px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit;content-visibility:auto;contain-intrinsic-size:auto 120px}
 .coinrow:hover{background:var(--soft)}.coinrow b{color:#1f5f80;font-size:17px}.pic{display:grid;place-items:center}
 .two{display:flex;gap:8px;justify-content:flex-end}.two img,.two svg{width:92px;height:92px;border-radius:50%;object-fit:cover}.sidebox{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}.sidebox img{width:200px;height:200px;border-radius:50%;object-fit:cover}.sidebox h3{margin:0 0 6px;font-size:17px}.tags{gap:0 16px;margin:0}.tags .link{padding:2px 0;line-height:1.5}.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:24px 18px;margin:12px 0}.wgrid figure{margin:0;overflow-wrap:anywhere}.wgrid a{display:block;text-decoration:none;font-size:14px;line-height:1.35}.wgrid b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#1f5f80;font-weight:700}.wgrid img{width:100%;aspect-ratio:1;object-fit:contain;background:var(--soft);border-radius:4px;margin-bottom:6px}
@@ -40,7 +40,7 @@ main.wrap{padding-top:28px;padding-bottom:56px;min-height:70vh}.mut{color:var(--
 .detail{display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px;margin-top:18px}
 table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 12px 9px 0;border-top:1px solid var(--line);vertical-align:top}.spec th{width:34%;font-weight:400;color:var(--mut)}
 .scroll{overflow-x:auto}.form{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:12px}.form input{width:110px!important}
-section>h2{margin:28px 0 10px}.stats{display:flex;flex-wrap:wrap;gap:8px 36px;margin:16px 0 22px}.stats b{font-size:24px;display:block;line-height:1.2}
+section>h2{margin:28px 0 10px}.stats{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 22px}.stats>div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-width:7.5rem}.stats b{font-size:22px;display:block;line-height:1.2}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
 .scan{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:36px}
 .sr{position:absolute;width:1px;height:1px;opacity:0}.stage{background:var(--soft);min-height:240px;border-radius:4px;overflow:hidden}
@@ -48,18 +48,20 @@ canvas,video{display:block;width:100%;height:auto;touch-action:manipulation}
 details label{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}summary{cursor:pointer;padding:8px 0}
 .bins{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:0 16px;margin-top:10px}.bin{border-top:2px solid;padding:8px 0 14px}.bin b{display:block;font-size:26px;line-height:1.2}
 .total{font-size:20px;border-top:1px solid var(--line);padding-top:12px}.unk,.err{color:#a8321f}
-.ident{display:grid;grid-template-columns:320px minmax(0,1fr);gap:40px;margin-top:20px}.sides{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.side{position:relative;display:grid;place-items:center;aspect-ratio:1;border:1px dashed #8d999f;border-radius:4px;cursor:pointer;overflow:hidden;text-align:center;padding:6px}.side:hover{background:var(--soft)}.side:focus-within{outline:2px solid #2d86b3;outline-offset:2px}.side img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ident{display:grid;grid-template-columns:minmax(280px,440px) minmax(0,1fr);gap:40px;margin-top:20px}.sides{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.side{position:relative;display:grid;place-items:center;aspect-ratio:1;border:1.5px dashed #7d8b93;border-radius:4px;cursor:pointer;overflow:hidden;text-align:center;padding:10px;background:radial-gradient(circle at 50% 40%,#fff,var(--soft) 72%)}.side:hover,.side.over{background:#e7eef2;border-color:var(--acc)}.side:focus-within{outline:2px solid #2d86b3;outline-offset:2px}.side img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.sides .side,.sides .side img{border-radius:50%}.side span{font-weight:700;line-height:1.3}
 .closeup{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;margin-top:12px}.closeup .side{font-size:14px}.cmp{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px;margin:10px 0}.cmp img{width:100%;aspect-ratio:1;object-fit:contain;background:var(--soft);border-radius:4px}.cmp.cat2 img{border-radius:50%;object-fit:cover;background:none}.cmp b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;font-weight:400}.cmp figure{margin:0;overflow-wrap:anywhere;font-size:13px}.cmp .small{font-size:12px}.mini{width:48px;height:48px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:10px;float:left}
 .panel{background:var(--soft);border-radius:4px;padding:18px 20px;margin:20px 0}.panel p{margin:8px 0}h2.big{font-size:26px}.note{background:#fbf3df;padding:10px 14px;border-radius:4px}#idOut a.btn{text-decoration:none}
 .authbox{max-width:360px;margin:auto}.authbox form{display:grid;gap:12px;margin:16px 0 8px}.authbox label{display:grid;gap:4px;font-size:14px}
 .prog{display:grid;grid-template-columns:110px minmax(80px,320px) auto;gap:6px 14px;align-items:center;margin-top:10px}progress{width:100%;height:10px;accent-color:var(--acc)}
 @media(max-width:760px){.photo{grid-template-columns:minmax(0,1fr);gap:20px}.coinrow{grid-template-columns:128px minmax(0,1fr);gap:12px}.two img,.two svg{width:60px;height:60px}.sidebox{grid-template-columns:120px minmax(0,1fr);gap:16px}.sidebox img{width:120px;height:120px}nav{overflow-x:auto}.cat,.detail,.scan,.ident{grid-template-columns:minmax(0,1fr);gap:22px}.filters{grid-template-columns:1fr 1fr}.filters .wide{grid-column:1/-1}nav{order:3;flex-basis:100%;gap:20px}.brand{flex:1}h1{font-size:24px}}
+@media(max-width:760px){nav{flex-wrap:wrap;overflow:visible;gap:2px 16px;padding-bottom:6px}nav a{padding-top:8px;padding-bottom:8px}}
 </style></head><body>
 <header><div class="wrap"><a class="brand" href="#catalogue">Coin Sorter</a>
-<nav aria-label="Main"><a href="#catalogue">Catalogue</a><a href="#world">World coins</a><a href="#identify">Identify</a><a href="#scan">Count coins</a><a href="#collection">My page</a></nav><a class="getapp" href="#app">Get the app</a><div id="acct"></div></div></header>
+<nav aria-label="Main"><a href="#identify">Identify</a><a href="#catalogue">Catalogue</a><a href="#scan">Count coins</a><a href="#world">World coins</a><a href="#collection">My page</a></nav><a class="getapp" href="#app">Get the app</a><div id="acct"></div></div></header>
 <main class="wrap">
 <section id="v-catalogue" hidden><h1>Coin catalogue</h1>
+ <p class="mut">Have a coin in front of you? <a href="#identify">Identify it from a photo</a>.</p>
  <div class="cat"><div class="filters">
   <label class="wide">Search<input id="q" type="search" placeholder="Name, design or year"></label>
   <label>Country<select id="fc"><option value="">All</option></select></label>
@@ -85,10 +87,11 @@ details label{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px
 <div class="scroll"><table class="mine"><thead><tr><th>Coin</th><th>Year</th><th>Condition</th><th>Quantity</th><th>Paid</th><th>Value</th></tr></thead><tbody id="imRows"></tbody></table></div><p id="imMore" class="mut small"></p><p class="mut small">Prices with no currency are treated as US dollars. Prices paid in other currencies are kept in the notes.</p><button class="primary" id="imGo" type="button"></button></div>
 <div id="imDone" hidden><p id="imDoneT" role="status" style="font-size:20px;font-weight:700"></p><div class="row"><a class="btn primary" href="#collection">See my collection</a><button id="imUndo" type="button">Undo this import</button></div></div></section>
 <section id="v-identify" hidden><h1>Identify a coin</h1>
- <p>Photograph one coin from any country. You'll get the country, date, rarity, estimated value and more. Both sides give the best answer.</p>
+ <p>Photograph one coin from any country, or drop a picture onto a circle. You'll get the country, date, rarity, estimated value and more. Both sides give the best answer.</p>
  <div class="ident"><div><div class="sides">
   <label class="side"><span id="t0">Add the front</span><img id="i0" alt="Front of your coin" hidden><input class="sr" id="p0" type="file" accept="image/*"></label>
   <label class="side"><span id="t1">Add the back</span><img id="i1" alt="Back of your coin" hidden><input class="sr" id="p1" type="file" accept="image/*"></label></div>
+  <p class="small" id="sideHint" role="status" style="margin:8px 0 0"></p>
   <div class="closeup"><label class="side"><span id="t2">Add a close-up</span><img id="i2" alt="Close-up of your coin" hidden><input class="sr" id="p2" type="file" accept="image/*"></label><p class="small" style="margin:0"><b>Mint mark close-up (optional)</b><br>Photograph the tiny letter that shows where the coin was made. It can change the value a lot.</p></div>
   <p style="margin:14px 0 0"><button id="scOn" type="button">Use a microscope or webcam</button></p><p class="small" id="scMsg" role="status" style="margin:6px 0 0"></p>
   <div id="scBox" hidden><label class="small">Camera <select id="scCam" style="max-width:100%"></select></label><video id="scVid" playsinline muted style="margin:8px 0;border-radius:4px;background:#000"></video><div class="row" style="margin:0"><button type="button" data-snap="0">Take front</button><button type="button" data-snap="1">Take back</button><button type="button" data-snap="2">Take close-up</button><button class="link" id="scStop" type="button">Turn off</button></div></div>
@@ -301,7 +304,7 @@ let authMode='in',after='collection';
 /* pages */
 let prev='catalogue';
 function route(){
- let h=location.hash.slice(1)||'catalogue';const c=BYID.get(h),ph=(h.match(/^photo-(\d{1,12})$/)||[])[1];
+ let h=location.hash.slice(1)||'identify';const c=BYID.get(h),ph=(h.match(/^photo-(\d{1,12})$/)||[])[1];
  let v=c?'coin':ph?'photo':['sources','app','catalogue','world','identify','scan','collection','import','signin'].includes(h)?h:'catalogue';
  if(v==='signin')after=CAT.some(x=>x.id===prev)||prev==='identify'?prev:'collection';
  if(v!=='identify'&&scope)scopeOff();if(v!=='scan'&&stream){stream.getTracks().forEach(t=>t.stop());stream=null;video.hidden=true;canvas.hidden=false;$('snapBtn').disabled=true}
@@ -344,9 +347,12 @@ const shrink=f=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL
 const b64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(b)});
 async function setPhoto(i,f){$('idErr').textContent='';
  try{photos[i]=await shrink(f);const im=$('i'+i);if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(photos[i]);im.hidden=false;$('t'+i).hidden=true}catch(x){$('idErr').textContent='That picture couldn\'t be opened. Try a JPEG or PNG photo.'}
- $('idGo').disabled=!photos[0]&&!photos[1];$('idNew').hidden=false}
+ $('idGo').disabled=!photos[0]&&!photos[1];$('idNew').hidden=false;sideHint()}
 [0,1,2].forEach(i=>$('p'+i).addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)setPhoto(i,f)}));
-$('idNew').onclick=()=>{if(idCtl)idCtl.abort();[0,1,2].forEach(i=>{photos[i]=null;const m=$('i'+i);if(m.src)URL.revokeObjectURL(m.src);m.removeAttribute('src');m.hidden=true;$('t'+i).hidden=false});found=null;$('wt').value='';$('idGo').disabled=true;$('idNew').hidden=true;$('idOut').textContent='';$('idErr').textContent=''};
+function sideHint(){const el=$('sideHint');if(!el)return;const n=(photos[0]?1:0)+(photos[1]?1:0);el.textContent=n===1?'One side is in. Add the other if you can. The date is often on the front, and the design on the back.':''}
+[0,1,2].forEach(i=>{const lab=$('p'+i).closest('.side');lab.addEventListener('dragover',e=>{e.preventDefault();lab.classList.add('over')});lab.addEventListener('dragleave',()=>lab.classList.remove('over'));lab.addEventListener('drop',e=>{e.preventDefault();lab.classList.remove('over');const f=[...e.dataTransfer.files].find(x=>/^image\//.test(x.type));if(f)setPhoto(i,f)})});
+addEventListener('paste',e=>{if($('v-identify').hidden)return;const f=[...((e.clipboardData&&e.clipboardData.files)||[])].find(x=>/^image\//.test(x.type));if(!f)return;e.preventDefault();setPhoto(photos[0]?(photos[1]?2:1):0,f)});
+$('idNew').onclick=()=>{if(idCtl)idCtl.abort();[0,1,2].forEach(i=>{photos[i]=null;const m=$('i'+i);if(m.src)URL.revokeObjectURL(m.src);m.removeAttribute('src');m.hidden=true;$('t'+i).hidden=false});found=null;$('wt').value='';$('idGo').disabled=true;$('idNew').hidden=true;$('idOut').textContent='';$('idErr').textContent='';sideHint()};
 ['cs_ai_key','cs_gemini_key'].forEach(k=>store.del(k));
 const CLOSE='\n\nThe last photo is an extra close-up of a small detail of the same coin, usually the mint mark. Read the letter in it carefully and use it to decide the mint, rarity and value.';
 const WEIGHED=g=>'\n\nThe owner weighed this coin: '+g+' grams. Use that to choose between metals or versions, and say in check if it does not fit.';
@@ -676,8 +682,9 @@ $('camBtn').onclick=async()=>{
   }catch(e){$('hint').textContent='Camera unavailable ('+e.message+'). Choose a photo instead.';}
 };
 $('snapBtn').onclick=()=>{
-  const w=video.videoWidth,h=video.videoHeight;canvas.width=w;canvas.height=h;
-  ctx.drawImage(video,0,0);img=ctx.getImageData(0,0,w,h);
+  const w=video.videoWidth,h=video.videoHeight,sc=Math.min(1,1000/Math.max(w,h)||1);
+  canvas.width=Math.round(w*sc);canvas.height=Math.round(h*sc);
+  ctx.drawImage(video,0,0,canvas.width,canvas.height);img=ctx.getImageData(0,0,canvas.width,canvas.height);
   video.hidden=true;canvas.hidden=false;stream.getTracks().forEach(t=>t.stop());
   $('snapBtn').disabled=true;analyze(true);
 };
