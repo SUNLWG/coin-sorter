@@ -56,6 +56,7 @@ details label{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px
 .prog{display:grid;grid-template-columns:110px minmax(80px,320px) auto;gap:6px 14px;align-items:center;margin-top:10px}progress{width:100%;height:10px;accent-color:var(--acc)}
 @media(max-width:760px){.photo{grid-template-columns:minmax(0,1fr);gap:20px}.coinrow{grid-template-columns:128px minmax(0,1fr);gap:12px}.two img,.two svg{width:60px;height:60px}.sidebox{grid-template-columns:120px minmax(0,1fr);gap:16px}.sidebox img{width:120px;height:120px}nav{overflow-x:auto}.cat,.detail,.scan,.ident{grid-template-columns:minmax(0,1fr);gap:22px}.filters{grid-template-columns:1fr 1fr}.filters .wide{grid-column:1/-1}nav{order:3;flex-basis:100%;gap:20px}.brand{flex:1}h1{font-size:24px}}
 @media(max-width:760px){nav{flex-wrap:wrap;overflow:visible;gap:2px 16px;padding-bottom:6px}nav a{padding-top:8px;padding-bottom:8px}}
+.sides>div{display:grid;gap:2px}.sides .side{width:100%}.sides .link{justify-self:center}#swapSides{justify-self:start;margin:0}
 </style></head><body>
 <header><div class="wrap"><a class="brand" href="#catalogue">Coin Sorter</a>
 <nav aria-label="Main"><a href="#identify">Identify</a><a href="#catalogue">Catalogue</a><a href="#scan">Count coins</a><a href="#world">World coins</a><a href="#collection">My page</a></nav><a class="getapp" href="#app">Get the app</a><div id="acct"></div></div></header>
@@ -89,16 +90,17 @@ details label{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px
 <section id="v-identify" hidden><h1>Identify a coin</h1>
  <p>Photograph one coin from any country, or drop a picture onto a circle. You'll get the country, date, rarity, estimated value and more. Both sides give the best answer.</p>
  <div class="ident"><div><div class="sides">
-  <label class="side"><span id="t0">Add the front</span><img id="i0" alt="Front of your coin" hidden><input class="sr" id="p0" type="file" accept="image/*"></label>
-  <label class="side"><span id="t1">Add the back</span><img id="i1" alt="Back of your coin" hidden><input class="sr" id="p1" type="file" accept="image/*"></label></div>
+  <div><label class="side"><span id="t0">Add the front</span><img id="i0" alt="Front of your coin" hidden><input class="sr" id="p0" type="file" accept="image/*"></label><button type="button" class="link" id="x0" hidden>Remove front</button></div>
+  <div><label class="side"><span id="t1">Add the back</span><img id="i1" alt="Back of your coin" hidden><input class="sr" id="p1" type="file" accept="image/*"></label><button type="button" class="link" id="x1" hidden>Remove back</button></div></div>
   <p class="small" id="sideHint" role="status" style="margin:8px 0 0"></p>
-  <div class="closeup"><label class="side"><span id="t2">Add a close-up</span><img id="i2" alt="Close-up of your coin" hidden><input class="sr" id="p2" type="file" accept="image/*"></label><p class="small" style="margin:0"><b>Mint mark close-up (optional)</b><br>Photograph the tiny letter that shows where the coin was made. It can change the value a lot.</p></div>
+  <button type="button" class="link" id="swapSides" hidden>Swap front and back</button>
+  <div class="closeup"><label class="side"><span id="t2">Add a close-up</span><img id="i2" alt="Close-up of your coin" hidden><input class="sr" id="p2" type="file" accept="image/*"></label><p class="small" style="margin:0"><b>Mint mark close-up (optional)</b><br>Photograph the tiny letter that shows where the coin was made. It can change the value a lot. <button type="button" class="link" id="x2" hidden>Remove close-up</button></p></div>
   <p style="margin:14px 0 0"><button id="scOn" type="button">Use a microscope or webcam</button></p><p class="small" id="scMsg" role="status" style="margin:6px 0 0"></p>
   <div id="scBox" hidden><label class="small">Camera <select id="scCam" style="max-width:100%"></select></label><video id="scVid" playsinline muted style="margin:8px 0;border-radius:4px;background:#000"></video><div class="row" style="margin:0"><button type="button" data-snap="0">Take front</button><button type="button" data-snap="1">Take back</button><button type="button" data-snap="2">Take close-up</button><button class="link" id="scStop" type="button">Turn off</button></div></div>
   <label class="small" style="display:grid;gap:4px;margin-top:14px">Weight in grams (optional)<input id="wt" inputmode="decimal" autocomplete="off" placeholder="For example 5.67" style="max-width:180px"></label>
   <div class="row"><button class="primary" id="idGo" type="button" disabled>Identify this coin</button><button class="link" id="idNew" type="button" hidden>Start a new coin</button></div><p class="err" id="idErr" role="alert" style="margin:0"></p>
   <p class="mut small">Fill the frame with the coin, in bright light without glare. Your photos are sent to an AI service to be identified, and this site doesn't keep them. An answer can take up to two minutes.</p></div>
- <div id="idOut" aria-live="polite"></div></div></section>
+ <div id="idOut" aria-live="polite"><div class="panel"><h2>What you'll get</h2><p>The country and the coin's name, the date if it can be read, and a rough value.</p><p class="mut small">This is a guess from the photo, not an appraisal. A coin dealer should check anything that might be rare.</p></div></div></div></section>
 <section id="v-scan" hidden><h1>Count US coins</h1>
  <p>Lay your US coins on a plain sheet of paper with a little space between them, then take a photo from straight above.</p>
  <div class="scan"><div>
@@ -347,12 +349,19 @@ const shrink=f=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL
 const b64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(b)});
 async function setPhoto(i,f){$('idErr').textContent='';
  try{photos[i]=await shrink(f);const im=$('i'+i);if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(photos[i]);im.hidden=false;$('t'+i).hidden=true}catch(x){$('idErr').textContent='That picture couldn\'t be opened. Try a JPEG or PNG photo.'}
- $('idGo').disabled=!photos[0]&&!photos[1];$('idNew').hidden=false;sideHint()}
+ $('idGo').disabled=!photos[0]&&!photos[1];$('idNew').hidden=!photos.some(Boolean);sideHint()}
 [0,1,2].forEach(i=>$('p'+i).addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)setPhoto(i,f)}));
-function sideHint(){const el=$('sideHint');if(!el)return;const n=(photos[0]?1:0)+(photos[1]?1:0);el.textContent=n===1?'One side is in. Add the other if you can. The date is often on the front, and the design on the back.':''}
+const IDHINT='<div class="panel"><h2>What you\'ll get</h2><p>The country and the coin\'s name, the date if it can be read, and a rough value.</p><p class="mut small">This is a guess from the photo, not an appraisal. A coin dealer should check anything that might be rare.</p></div>';
+function seeId(){if(matchMedia('(max-width:760px)').matches)$('idOut').scrollIntoView({behavior:'smooth',block:'start'})}
+function sideHint(){const el=$('sideHint'),f=!!photos[0],b=!!photos[1];if(el)el.textContent=!f&&!b?'Add the front, the back, or both.':f&&b?'Both sides are in. You can identify it now.':f?'Front is in. Add the back if you can. The date is often on the front.':'Back is in. Add the front if you can.';[0,1,2].forEach(i=>{const x=$('x'+i);if(x)x.hidden=!photos[i]});const sw=$('swapSides');if(sw)sw.hidden=!(f&&b)}
+function clearSide(i){photos[i]=null;const m=$('i'+i);if(m&&m.src)URL.revokeObjectURL(m.src);if(m){m.removeAttribute('src');m.hidden=true}$('t'+i).hidden=false;$('idGo').disabled=!photos[0]&&!photos[1];if(!photos.some(Boolean))$('idNew').hidden=true;sideHint()}
+[0,1,2].forEach(i=>$('x'+i).onclick=()=>clearSide(i));
+$('swapSides').onclick=()=>{if(!photos[0]||!photos[1])return;[photos[0],photos[1]]=[photos[1],photos[0]];const a=$('i0'),b=$('i1'),s=a.src;a.src=b.src;b.src=s};
+$('wt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('idGo').disabled&&!idCtl){e.preventDefault();$('idGo').click()}});
+sideHint();
 [0,1,2].forEach(i=>{const lab=$('p'+i).closest('.side');lab.addEventListener('dragover',e=>{e.preventDefault();lab.classList.add('over')});lab.addEventListener('dragleave',()=>lab.classList.remove('over'));lab.addEventListener('drop',e=>{e.preventDefault();lab.classList.remove('over');const f=[...e.dataTransfer.files].find(x=>/^image\//.test(x.type));if(f)setPhoto(i,f)})});
 addEventListener('paste',e=>{if($('v-identify').hidden)return;const f=[...((e.clipboardData&&e.clipboardData.files)||[])].find(x=>/^image\//.test(x.type));if(!f)return;e.preventDefault();setPhoto(photos[0]?(photos[1]?2:1):0,f)});
-$('idNew').onclick=()=>{if(idCtl)idCtl.abort();[0,1,2].forEach(i=>{photos[i]=null;const m=$('i'+i);if(m.src)URL.revokeObjectURL(m.src);m.removeAttribute('src');m.hidden=true;$('t'+i).hidden=false});found=null;$('wt').value='';$('idGo').disabled=true;$('idNew').hidden=true;$('idOut').textContent='';$('idErr').textContent='';sideHint()};
+$('idNew').onclick=()=>{if(idCtl)idCtl.abort();[0,1,2].forEach(i=>{photos[i]=null;const m=$('i'+i);if(m.src)URL.revokeObjectURL(m.src);m.removeAttribute('src');m.hidden=true;$('t'+i).hidden=false});found=null;$('wt').value='';$('idGo').disabled=true;$('idNew').hidden=true;$('idOut').innerHTML=IDHINT;$('idErr').textContent='';sideHint()};
 ['cs_ai_key','cs_gemini_key'].forEach(k=>store.del(k));
 const CLOSE='\n\nThe last photo is an extra close-up of a small detail of the same coin, usually the mint mark. Read the letter in it carefully and use it to decide the mint, rarity and value.';
 const WEIGHED=g=>'\n\nThe owner weighed this coin: '+g+' grams. Use that to choose between metals or versions, and say in check if it does not fit.';
@@ -367,9 +376,9 @@ const SAY={cancelled:'Stopped.',daily:'The free coin checks for today are used u
 $('idGo').onclick=async()=>{
  if(idCtl){idCtl.abort();return}
  const list=photos.filter(Boolean);if(!list.length)return;const grams=weightRead();if(Number.isNaN(grams)){$('idErr').textContent='Enter the weight as a number of grams, such as 5.67, or leave it empty.';return}
- idCtl=new AbortController();const t0=Date.now(),tick=setInterval(()=>{const s=document.getElementById('secs');if(s)s.textContent=Math.round((Date.now()-t0)/1000)+' seconds so far'},1000);$('idGo').textContent='Stop';$('idErr').textContent='';$('idOut').innerHTML='<p>Looking at your coin. This usually takes 30 to 100 seconds.</p><p class="mut small" id="secs" aria-hidden="true"></p>';
+ idCtl=new AbortController();const t0=Date.now(),tick=setInterval(()=>{const s=document.getElementById('secs');if(s)s.textContent=Math.round((Date.now()-t0)/1000)+' seconds so far'},1000);$('idGo').textContent='Stop';$('idErr').textContent='';$('idOut').innerHTML='<p>Looking at your coin. This usually takes 30 to 100 seconds.</p><p class="mut small" id="secs" aria-hidden="true"></p>';seeId();
  try{found=clean(await askAI(list,idCtl.signal,!!photos[2],grams));found.weighed=grams;showCoin()}
- catch(e){$('idOut').textContent='';$('idErr').textContent=SAY[e&&e.code]||'Something went wrong. Try again, with a sharp photo that fills the frame.'}
+ catch(e){$('idOut').innerHTML=IDHINT;$('idErr').textContent=SAY[e&&e.code]||'Something went wrong. Try again, with a sharp photo that fills the frame.';seeId()}
  finally{clearInterval(tick);idCtl=null;$('idGo').textContent='Identify this coin'}
 };
 /* US dates where one mint's coins are worth far more: name | year | mint mark | where it is */
@@ -405,7 +414,7 @@ function clean(r){if(!r||typeof r!=='object')throw{code:'invalid_json'};const o=
 const usd=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:n<100&&n%1?2:0,maximumFractionDigits:n<100?2:0});
 const range=(a,b)=>a==null&&b==null?'No fair estimate':a==null||b==null||a===b?'About '+usd(a==null?b:a):usd(a)+' to '+usd(b);
 function showCoin(){const c=found,row=(k,v)=>v?'<tr><th scope="row">'+k+'</th><td>'+esc(v)+'</td></tr>':'';
- if(!c.is_coin){$('idOut').innerHTML='<h2>No coin found</h2><p>Try again with one coin filling most of the photo, in good light.</p>';return}
+ if(!c.is_coin){$('idOut').innerHTML='<h2>No coin found</h2><p>Try again with one coin filling most of the photo, in good light.</p>';seeId();return}
  const q=encodeURIComponent([c.country,c.name,/^\d{3,4}/.test(c.year)?c.year.slice(0,4):''].filter(Boolean).join(' '));
  $('idOut').innerHTML='<h2 class="big">'+esc(c.name||'Unknown coin')+'</h2><p class="mut" style="margin:4px 0 0">'+esc([c.country,c.year].filter(Boolean).join(', '))+'</p>'
  +'<div class="stats"><div><b>'+esc(range(c.value_low_usd,c.value_high_usd))+'</b>estimated value</div><div><b>'+esc(c.rarity)+'</b>rarity</div><div><b>'+c.confidence+'</b>confidence</div></div>'
@@ -420,7 +429,7 @@ function showCoin(){const c=found,row=(k,v)=>v?'<tr><th scope="row">'+k+'</th><t
   if(c.cat)Object.assign(x,{id:c.cat.id,lo:c.value_low_usd,hi:c.value_high_usd});else Object.assign(x,{id:'ai-'+Date.now(),c:{name:c.name||'Unknown coin',country:c.country,lo:c.value_low_usd,hi:c.value_high_usd}});
   const a=coll();a.push(t?{...x,t}:x);save(a);if(coll().length!==a.length){a[a.length-1]=x;save(a)}
   const ok=coll().length===a.length;$('idSave').textContent=ok?'Saved':'Couldn\'t save';$('idSave').disabled=ok};
-}
+ seeId()}
 
 const mini=b=>new Promise(ok=>{if(!b)return ok('');const im=new Image(),u=URL.createObjectURL(b);im.onerror=()=>{URL.revokeObjectURL(u);ok('')};im.onload=()=>{const s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=112;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,112,112);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.75))};im.src=u});
 async function compare(c){const el=$('cmp');

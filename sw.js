@@ -1,5 +1,5 @@
 /* Lets the site open with no internet. The newest page always wins when online. */
-const C = "coins-2";
+const C = "coins-3";
 self.addEventListener("install", e => e.waitUntil(caches.open(C).then(c => c.add("./")).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {
